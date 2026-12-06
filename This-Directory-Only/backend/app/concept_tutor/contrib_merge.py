@@ -64,7 +64,10 @@ def merge(files: dict, spec: dict) -> dict:
         "default_on": bool(k.get("default_on", False)), "language": k.get("language", ""),
         # private_to = ONLY these emails see it (access.sees), invites or not
         "private_to": [str(e) for e in k.get("private_to") or []],
-    }.items() if v not in ("", [])})
+        # Study's answer clock in seconds, {"mc": s, "free": s} (pack.Course.answer
+        # validates it; study_meter.js reads it from /access). Seth 2026-10-26.
+        "answer": k.get("answer") or {},   # as given: a non-mapping fails Course validation, not here
+    }.items() if v not in ("", [], {})})
     meta["sources"] += spec.get("sources", [])
     meta["diagrams"] += [{kk: v for kk, v in d.items() if kk != "image"} for d in spec.get("diagrams", [])]
     top = max([c.get("order", 0) for c in out["concepts"]] or [0])
@@ -116,6 +119,49 @@ def _foreign_ids(spec: dict, cid: str) -> list[str]:
     return bad
 
 
+def _borrowed(spec: dict, cid: str) -> list[str]:
+    """What the course's own items point at OUTSIDE the course. An id under the
+    course's prefix is not enough (`_foreign_ids`): which course a concept
+    belongs to is its SECTION (pack.own_concepts), and a passage or a picture
+    is shown to whoever studies the concept that lists it. So a concept filed
+    under another course's section would join that course, and one listing
+    another course's passage or diagram would show a private course's material.
+    Every such reference must be to something this same spec defines."""
+    have = {name: {str(x.get("id", "")) for x in spec.get(name, [])}
+            for name in ("sections", "concepts", "passages", "sources", "diagrams")}
+    bad = []
+    for c in spec.get("concepts", []):
+        if c.get("section") not in have["sections"]:
+            bad.append(f"concept {c.get('id')}: section {c.get('section')!r} is not a section of course {cid!r}")
+        for key, kind in (("prereqs", "concepts"), ("supporting", "concepts"), ("passages", "passages"), ("diagrams", "diagrams")):
+            for ref in c.get(key) or []:
+                if ref not in have[kind]:
+                    bad.append(f"concept {c.get('id')}: {key} {ref!r} is not in course {cid!r}")
+        # A contributed course cannot define a figure (merge copies none), so any
+        # figure id it lists is the base pack's: another course's, shown in this lesson.
+        if c.get("figures"):
+            bad.append(f"concept {c.get('id')}: figures {c['figures']!r}: a contributed course has no figures of its own")
+    for p in spec.get("passages", []):
+        if p.get("source") not in have["sources"]:
+            bad.append(f"passage {p.get('id')}: source {p.get('source')!r} is not a source of course {cid!r}")
+    for q in spec.get("questions", []):
+        if q.get("diagram") and q["diagram"] not in have["diagrams"]:
+            bad.append(f"question {q.get('id')}: diagram {q['diagram']!r} is not in course {cid!r}")
+        for ref in q.get("links") or []:       # a case's "study this next": a lesson of this course only
+            if ref not in have["concepts"]:
+                bad.append(f"question {q.get('id')}: link {ref!r} is not in course {cid!r}")
+    # Taught-before-used declarations name the concept that teaches each term. The
+    # gate then reads that concept's lesson, so the owner must be this course's own:
+    # otherwise the errors would tell a contributor what another course's lesson says.
+    try:
+        from app.concept_tutor import term_prereqs
+        owners = term_prereqs._options(spec["terms"])[0] if isinstance(spec.get("terms"), dict) else {}
+    except (KeyError, TypeError, AttributeError, ValueError):
+        owners = {}                            # unreadable: the gate reports it
+    bad += [f"terms: {o!r} is not a concept of course {cid!r}" for o in sorted(owners) if o not in have["concepts"]]
+    return bad
+
+
 def check(spec: dict, course_dir: Path, base: dict, prior: set, strict: bool = False) -> dict:
     """The course merged into `base` against the pack's own rules. `prior` =
     ids under the course's prefix that `base` holds AS this course's (its last
@@ -135,6 +181,10 @@ def check(spec: dict, course_dir: Path, base: dict, prior: set, strict: bool = F
     if foreign:
         return {"ok": False, "course": cid, "errors": [
             f"ids outside course {cid!r}: {', '.join(foreign[:5])}{' …' if len(foreign) > 5 else ''}"]}
+    borrowed = _borrowed(spec, cid)
+    if borrowed:                      # before the merge: nothing of another course is read or shown
+        return {"ok": False, "course": cid, "errors": borrowed[:40]}
+    mine = {str(c.get("id", "")) for c in spec.get("concepts", [])}
     errors: list[str] = []
     try:
         before = set(problems(model(base)))
@@ -157,12 +207,44 @@ def check(spec: dict, course_dir: Path, base: dict, prior: set, strict: bool = F
     # course would move mastery in a course the contributor cannot see.
     for q in spec.get("questions", []):
         for t in q.get("targets", []):
-            if not owned(cid, t):
+            if t not in mine:
                 errors.append(f"question {q['id']}: targets {t!r}, which is not in course {cid!r}")
+        # The other places a question names a concept, same rule: `expected` /
+        # `required` (the planner serves on them), a staged part's `concept`
+        # (Part.concept), and a proof line's (ProofLine.concept, on the question's
+        # own routes or a proof/rubric part's): each writes evidence on that concept.
+        for key in ("expected", "required"):
+            for t in q.get(key) or []:
+                if t not in mine:
+                    errors.append(f"question {q['id']}: {key} {t!r}, which is not in course {cid!r}")
+        routed = [("", q.get("routes") or [])]
+        for i, p in enumerate(q.get("parts") or [], 1):
+            if not isinstance(p, dict):
+                continue
+            if p.get("concept") and p["concept"] not in mine:
+                errors.append(f"question {q['id']} part {i}: measures {p['concept']!r}, which is not in course {cid!r}")
+            routed.append((f" part {i}", p.get("routes") or []))
+        for where, routes in routed:
+            for r in routes:
+                for ln in (r.get("lines") or []) if isinstance(r, dict) else []:
+                    if isinstance(ln, dict) and ln.get("concept") and ln["concept"] not in mine:
+                        errors.append(f"question {q['id']}{where}: a proof line names {ln['concept']!r}, which is not in course {cid!r}")
     # Every question rule (lead-in, no flashcards, expectations, the Jev
     # judgements) lives in question_rules.json; one judge for MCP, CLI and publish.
     quality = question_quality.judge(spec, strict=strict)
     errors += quality["errors"]
+    # Taught before used (Seth 2026-11-07): a math/coding course declares which
+    # concept teaches each term, code function and maths operator it uses, in
+    # course.json "terms" (the shape of authoring/<course>.terms.json). No
+    # baseline: a contributed course fixes its violations before it publishes.
+    from app.concept_tutor import term_prereqs
+    errors += term_prereqs.contrib_gate_errors(pack, cid, spec.get("terms"))   # forwards to the one gate
+    # The course recipe (COURSE_RECIPE.md, Seth 2026-12-06): scope with
+    # directness, candidate ledger, nodes, dependencies, evidence. Offline;
+    # grandfathered courses exempt until they add a record (contrib_recipe.py).
+    from app.concept_tutor import contrib_recipe
+    recipe_errors, recipe_warnings = contrib_recipe.errors(spec, course_dir, pack)
+    errors += recipe_errors
 
     ids = {x["id"] for x in spec.get("passages", [])}
     texts: dict[str, str] = {}
@@ -207,7 +289,7 @@ def check(spec: dict, course_dir: Path, base: dict, prior: set, strict: bool = F
     kept = {c["id"]: {a.casefold() for a in c["aliases"]} for c in merged["concepts"] if owned(cid, c["id"])}
     warnings = [f"concept {c['id']}: alias {a!r} is taken elsewhere in the pack and is dropped"
                 for c in spec.get("concepts", []) for a in c.get("aliases", [])
-                if a.casefold() not in kept.get(c["id"], set())] + quality["warnings"]
+                if a.casefold() not in kept.get(c["id"], set())] + quality["warnings"] + recipe_warnings
     return {"ok": not errors, "course": cid, "errors": errors, "warnings": warnings,
             "concepts": len(spec.get("concepts", [])), "questions": len(spec.get("questions", [])),
             "by_format": by_format, "quality": quality["scores"]}

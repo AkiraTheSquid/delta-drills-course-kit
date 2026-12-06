@@ -115,6 +115,41 @@ def stored(pack_id: str) -> list[tuple[str, Path, dict]]:
 
 
 def build(pack_id: str, files: dict, make: Callable[[dict], object]):
+    """The baked pack plus every stored course, plus the generated questions
+    (gen_overlay, 2026-12-04) on top. A generated question that breaks the
+    build is never allowed to take Study down: the pack is then served
+    without the overlay."""
+    from app.concept_tutor import gen_overlay
+    if not gen_overlay.present(pack_id):
+        return _merged(pack_id, files, make)
+    courses = stored(pack_id)
+    try:   # the normal case: everything at once, one build
+        merged = files
+        for _, _, spec in courses:
+            merged = cm.merge(merged, spec)
+        pack = make(gen_overlay.apply(pack_id, merged))
+        _live[pack_id] = {cid for cid, _, _ in courses}
+        return pack
+    except Exception as exc:
+        log.warning("study-generated: the pack with every course and the generated questions does not build "
+                    "(%s); deciding the courses without them", exc)
+    # Which contributed courses go live is decided WITHOUT the overlay, so a bad
+    # generated question can never evict a valid course (Codex 2026-12-04);
+    # the overlay is then tried on top, and dropped if it still fails.
+    base = _merged(pack_id, files, make)
+    merged = files
+    for cid, _, spec in courses:
+        if cid in _live.get(pack_id, set()):
+            merged = cm.merge(merged, spec)
+    try:
+        return make(gen_overlay.apply(pack_id, merged))
+    except Exception as exc:
+        log.warning("study-generated: the pack does not build with the generated questions (%s); "
+                    "serving it without them", exc)
+        return base
+
+
+def _merged(pack_id: str, files: dict, make: Callable[[dict], object]):
     """The baked pack plus every stored course. `make(files)` builds and checks
     a Pack (raises on any fault). All courses at once first — one build in the
     normal case — and course by course only when that fails."""

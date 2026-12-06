@@ -15,6 +15,9 @@ runs this file under the content python and reads one JSON object back.
                                      pictures present and the size the boxes were drawn on
     apply COURSE_DIR PACK_DIR        the same merge, WRITTEN into the live pack, diagrams painted
     quality COURSE_DIR               only the question rules (question_rules.json, Jev-judged)
+    scope COURSE_DIR                 only the course recipe's scope + directness records
+                                     (contrib_recipe.scope_errors; the MCP's concept guard)
+    code-parts COURSE_DIR            only the staged code parts, RUN (model code vs its own tests)
 
 `apply` replaces everything the course owned before (ids under `<course>.`,
 diagrams under `<course>-`), so it is re-runnable: a pack builder rebuild
@@ -94,21 +97,69 @@ def _applied(pack_dir: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def check(course_dir: Path, base: Path) -> dict:
+def check(course_dir: Path, base: Path, spec: dict | None = None) -> dict:
     """The rules live in the backend (contrib_merge.check), so this check and
     the server's publish check are the same code."""
     from app.concept_tutor import contrib_merge
-    spec = _course(course_dir)
-    return contrib_merge.check(spec, course_dir, contrib_merge.read_pack(base),
-                               set(_applied(base).get(spec["course"]["id"], [])))
+    spec = _course(course_dir) if spec is None else spec
+    result = contrib_merge.check(spec, course_dir, contrib_merge.read_pack(base),
+                                 set(_applied(base).get(spec["course"]["id"], [])))
+    if not result.get("ok"):          # not a valid course yet: nothing of it is run
+        return result
+    bad = code_parts(spec)
+    if _has_code(spec) and not _jailed():     # said on a failure too: the code HAS run by then
+        result = {**result, "warnings": [*result.get("warnings", []),
+                  "code parts run WITHOUT a sandbox on this machine (no usable bubblewrap): they can read and "
+                  "write what you can. Only check a course whose code parts you wrote or have read."]}
+    if bad:
+        return {**result, "ok": False, "errors": [*result.get("errors", []), *bad]}
+    return result
+
+
+def _has_code(spec: dict) -> bool:
+    return any(isinstance(p, dict) and p.get("kind") == "code"
+               for q in spec.get("questions", []) for p in q.get("parts") or [])
+
+
+def _jailed() -> bool:
+    try:
+        from app.concept_tutor import staged_code
+        return staged_code.sandboxed()
+    except ImportError:
+        return False
+
+
+def code_parts(spec: dict) -> list[str]:
+    """A staged question's code parts, RUN here on the author's machine (never by
+    the server's publish, where a course is untrusted input): the model code must
+    pass its own tests and the starter must not (staged_code.py). Closed by
+    default: code parts that cannot be run, or that came in with a fork and were
+    not yet read by the author, are errors, never a silent pass."""
+    qs = spec.get("questions", [])
+    if not _has_code(spec):
+        return []
+    if spec.get("code_from_fork"):
+        return [f"this course's code parts came with the fork of '{spec['code_from_fork']}' and have not been "
+                "run: checking runs them on THIS computer"
+                + (" (in a sandbox: no network, none of your files)" if _jailed() else " with NO sandbox") +
+                ". Read each code part's setup, code, starter and tests (study_read), then call "
+                "study_code_trust to allow it."]
+    try:
+        from app.concept_tutor import staged_code
+    except ImportError:
+        staged_code = None
+    if staged_code is None or staged_code.harness() is None:
+        return ["code parts: the runner (staged_code.py + study_code.js) is not in this checkout, so the model "
+                "code could NOT be run against its tests; check this course from a checkout that has it."]
+    return staged_code.problems(qs)
 
 
 def apply(course_dir: Path, pack_dir: Path) -> dict:
     from app.concept_tutor import contrib_merge
-    result = check(course_dir, pack_dir)
+    spec = _course(course_dir)          # read ONCE: what is checked is what is written
+    result = check(course_dir, pack_dir, spec)
     if not result["ok"]:
         return {**result, "applied": False}
-    spec = _course(course_dir)
     merged = contrib_merge.merge(contrib_merge.read_pack(pack_dir), spec)
 
     def put(target: Path, text: str) -> None:
@@ -144,6 +195,13 @@ def main(argv: list[str]) -> int:
         elif cmd == "quality":
             from app.concept_tutor import question_quality
             _out(question_quality.judge(_course(Path(args[0]))))
+        elif cmd == "scope":
+            from app.concept_tutor import contrib_recipe
+            bad = contrib_recipe.scope_errors(_course(Path(args[0])), Path(args[0]))
+            _out({"ok": not bad, "errors": bad})
+        elif cmd == "code-parts":
+            bad = code_parts(_course(Path(args[0])))
+            _out({"ok": not bad, "errors": bad})
         elif cmd == "apply":
             _out(apply(Path(args[0]), Path(args[1])))
         else:

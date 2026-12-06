@@ -31,12 +31,15 @@ from pathlib import Path
 from . import paths, study
 
 # The backends run on AWS Lightsail since 2026-12-01 (the Oracle VM is dead; its
-# sslip names time out).
+# sslip names time out, which read as "beta API host unreachable" on 2026-12-04).
 SERVERS = {"stable": "https://api.deltadrills.com",
            "beta": "https://api-beta.deltadrills.com"}
 ROUTE = "/api/conceptual/tutor/contrib"
 APP = {"stable": "https://deltadrills.com", "beta": "https://beta.deltadrills.com"}
 TIMEOUT = 240   # the server rebuilds the whole Study pack before it answers
+# Sent as X-Kit-Version; the server refuses a publish below its MIN_KIT_VERSION
+# (contrib_router.py) and says to update. 2 = course recipe tools + AWS servers.
+KIT_VERSION = 2
 
 
 def _key_file() -> Path:
@@ -75,7 +78,8 @@ def _server(channel: str) -> str:
 def _call(method: str, url: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
-        "X-Contrib-Key": _key(), "Content-Type": "application/json", "User-Agent": "dd-content"})
+        "X-Contrib-Key": _key(), "X-Kit-Version": str(KIT_VERSION),
+        "Content-Type": "application/json", "User-Agent": "dd-content"})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
             return json.loads(res.read().decode() or "{}")
@@ -90,7 +94,13 @@ def _call(method: str, url: str, body: dict | None = None) -> dict:
             raise RuntimeError("That server does not have live publishing yet (it predates 2026-10-26).") from None
         raise ValueError(f"Server said {err.code}: {detail}") from None
     except urllib.error.URLError as err:
-        raise RuntimeError(f"Could not reach {url}: {err.reason}") from None
+        # A stale kit (old server address) looks exactly like a server outage
+        # (2026-12-06: a contributor's AI reported "the server is down").
+        raise RuntimeError(
+            f"Could not reach {url}: {err.reason}. Before calling the server down: this copy of the Delta "
+            "Drills content tools may be out of date. Run `git pull` in the course kit folder and restart "
+            "the MCP (it also updates itself on start), then publish again. If it still fails, check "
+            f"{SERVERS['stable']}/health in a browser.") from None
 
 
 def _files(course: str, spec: dict) -> dict[str, str]:
@@ -119,6 +129,14 @@ def publish(course: str, channel: str = "stable", public: bool | None = None) ->
     if public is not None and bool(public) != bool(spec["course"].get("public", False)):
         spec["course"]["public"] = bool(public)
         study.save(course, spec)
+    # The server never runs a course's code, so a code part is run HERE first: one
+    # whose model answer fails its own tests (or that cannot be run) is not sent.
+    if any(isinstance(p, dict) and p.get("kind") == "code" for q in spec.get("questions", []) for p in q.get("parts") or []):
+        from . import study_images
+        ran = study_images._helper("code-parts", str(study.folder(course)))
+        if not ran.get("ok"):
+            return {"live": False, "errors": ran.get("errors", []),
+                    "next_step": "Not published (the live course, if any, is unchanged). Fix the code parts and publish again."}
     result = _call("POST", _server(channel) + ROUTE + "/publish", {"spec": spec, "files": _files(course, spec)})
     if result.get("live"):
         who = ("every signed-in learner" if spec["course"].get("public")

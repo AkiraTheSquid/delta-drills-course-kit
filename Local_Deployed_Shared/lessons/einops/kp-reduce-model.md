@@ -1,6 +1,6 @@
 ---
 kc: einops.reduce-model
-title: einops.reduce — dropping axes with an aggregation
+title: "einops.reduce: dropping axes with an aggregation"
 supporting: [einops.pattern-language, torch.axis-reductions]
 new_syntax: [einops.reduce, torch.std]
 faded: [325]
@@ -11,139 +11,66 @@ integrated: [932, 1635, 1636, 1637]
 
 ## Concept
 
-Where rearrange must keep every axis, **`einops.reduce` is allowed to drop
-them — and you say HOW the dropped values collapse**:
+`einops.reduce` reads a pattern the way `einops.rearrange` does, with one
+new rule: **a name you leave off the right side of the arrow is dropped,
+and the numbers along it are combined into one.** The third argument says
+how to combine them: `'mean'`, `'max'`, `'min'`, `'sum'` or `'prod'`.
 
-> `einops.reduce(x, 'b c h w -> b', 'mean')`
-> — c, h, w vanish from the pattern, so each output element is the mean
-> over everything that vanished. The third argument names the aggregation:
-> `'mean'`, `'max'`, `'min'`, `'sum'`, `'prod'`.
+So `einops.reduce(x, 'h w -> w', 'mean')` drops `h`. The rows are averaged
+together and each column is left with one number.
 
-This is PyTorch's `dim=` reductions with a deletion rule — an axis you leave
-off the right-hand side is the axis that collapses — in einops clothing.
-Two notations, one concept:
-
-- `x.mean(dim=(1, 2, 3))` — axes by number.
-- `reduce(x, 'b c h w -> b', 'mean')` — deletion by name, aggregation
-  declared: means and maxes come out finished, nothing to divide afterwards.
-
-Details that matter in the drills:
-
-- **Partial drops**: `'b h w c -> b h w'` maxes only over channels;
-  `'b c h w -> b c'` averages each channel map. Any subset of axes can go.
-- **Keep a singleton**: writing `1` (or `()` — same thing) in the output
-  where the dropped axis was — `'h w c -> 1 w c'` — keeps the result
-  broadcast-ready against the input, einops' keepdim. This is exactly the
-  `keepdim=True` story: reduce-then-broadcast pipelines (subtract each
-  column's max…) want the singleton kept.
-- **The aggregation can be a function**: besides the five strings, the
-  third argument accepts any callable that takes a tensor and a `dim`
-  (tuple) — `einops.reduce(x, '(w d) -> w', t.std, d=7)` gives one standard
-  deviation per week, `t.std` dividing by n−1 as usual.
-- **Reduce + rearrange compose**: the pattern can still permute the
-  survivors while reducing (`'b c h w -> c b'` is legal), and — the next
-  KP — parenthesized factors turn reduce into pooling.
-
-Step through it yourself. Every name missing on the right pulls its numbers
-into one cell:
+Press Play to watch it happen one output number at a time:
 
 ```figure einops-console reduce-model
-Interactive figure: step through 'h w -> w', 'h w -> 1 w', 'b c h w -> b' and
-friends; each step gathers the numbers one output cell reduces.
+Interactive figure: step through 'h w -> w', 'h w -> h 1' and
+'b c h w -> b'; each step gathers the numbers one output cell reduces.
 ```
 
 ## Worked example
 
-Task: per-image scalar means; per-column max keeping a singleton row; and a
-grayscale via mean-over-channels with the channel kept.
+The same table as the figure: 2 rows, 3 columns. We want the mean of each
+column.
 
 ```python
 import torch as t
 import einops
 
-# (b, c, h, w)
-x = t.arange(24.0).reshape(2, 3, 2, 2)
-
-# All of c, h, w collapse under 'mean' -> one number
-# per image.
-per_image = einops.reduce(x, 'b c h w -> b', 'mean')
-
-print("'b c h w -> b'  ", per_image,
-      " (one number per image)")
+x = t.tensor([[0., 1., 2.],
+              [3., 4., 5.]])
+col_mean = einops.reduce(x, 'h w -> w', 'mean')
+print(col_mean)
 # Hidden checks
-assert per_image.tolist() == [5.5, 17.5]
-assert t.allclose(per_image, x.mean(dim=(1, 2, 3)))   # the numpy twin
+assert col_mean.tolist() == [1.5, 2.5, 3.5]
+assert col_mean.tolist() == x.mean(dim=0).tolist()
 ```
 
-Drop only SOME names and the survivors index the statistics you keep.
+`w` is the name we keep, so it is the only name on the right. `h` is left
+out, so the two rows are combined: 1.5 is the mean of 0 and 3, 2.5 of 1
+and 4, 3.5 of 2 and 5. Plain PyTorch writes this as `x.mean(dim=0)`, where
+you pick the axis by its position. Here the pattern shows by name which
+axis goes and which stays.
+
+Now subtract each row's largest number from that row. Write `1` where the
+dropped name was, and the axis is kept at length 1:
 
 ```python
 import torch as t
 import einops
 
-# Partial drop: mean over spatial only -> per-channel
-# statistics.
-per_channel = einops.reduce(x, 'b c h w -> b c',
-                            'mean')
-
-print("'b c h w -> b c'", tuple(per_channel.shape),
-      per_channel[0])
+x = t.tensor([[0., 1., 2.],
+              [3., 4., 5.]])
+row_max = einops.reduce(x, 'h w -> h 1', 'max')
+print(row_max.shape)
+print(x - row_max)
 # Hidden checks
-assert per_channel.shape == (2, 3)
-assert per_channel[0, 0] == x[0, 0].mean()
+assert row_max.shape == (2, 1)
+assert (x - row_max).tolist() == [[-2., -1., 0.], [-2., -1., 0.]]
 ```
 
-Keeping a `1` where the dropped axis was is einops' `keepdim`: the result still broadcasts against the input.
-
-```python
-import torch as t
-import einops
-
-# Keep-a-singleton: per-column max of an image, row
-# axis kept as 1.
-img = t.tensor([[1.0, 5.0],
-                [7.0, 2.0]])
-colmax = einops.reduce(img, 'h w -> 1 w', 'max')
-# Why keep it: the (1, 2) result broadcasts straight
-# back against (2, 2).
-
-print("'h w -> 1 w'    ", colmax, "shape",
-      tuple(colmax.shape), "-> broadcasts back to",
-      tuple((img - colmax).shape))
-# Hidden checks
-assert colmax.shape == (1, 2)
-assert colmax.tolist() == [[7.0, 5.0]]
-assert (img - colmax).shape == (2, 2)
-```
-
-The same singleton trick at rank 4: average the channels away but keep the channel slot.
-
-```python
-import torch as t
-import einops
-
-# Grayscale keeping a trailing singleton channel:
-# (b,h,w,c) -> (b,h,w,1).
-imgs = t.ones((2, 2, 2, 3))
-gray = einops.reduce(imgs, 'b h w c -> b h w 1',
-                     'mean')
-print("grayscale keeps the channel axis:",
-      tuple(imgs.shape), "->", tuple(gray.shape))
-# Hidden checks
-assert gray.shape == (2, 2, 2, 1)
-```
-
-Why each step:
-
-1. The `dim=` twin assert carries your existing axis intuition into the new
-   notation: names deleted ↔ axis numbers listed. After a few reps the
-   named form usually reads faster — especially at rank 4+.
-2. In the singleton example, the follow-up subtraction is the POINT: the
-   kept `1` is what makes reduce-then-operate pipelines shape-safe, same as
-   keepdims in np-3.
-3. The grayscale line matches a drill's exact contract ('-> b h w 1');
-   note reduce handles mean natively — there is nothing to divide
-   afterwards.
+The shape `(2, 1)` puts one number beside each row, so the subtraction
+lines up. `'h w -> h'` gives the same two numbers with shape `(2,)`, which
+PyTorch would try to match against the 3 columns and fail. This is how
+einops writes `keepdim=True`.
 
 ## Faded practice
 
@@ -209,14 +136,14 @@ The aggregation argument accepts a callable; the week is a factored axis.
 
 ## Misconceptions
 
-- **"reduce is rearrange with a mode argument."** — rearrange forbids
-  dropping names; reduce ALLOWS it and says how the dropped values combine.
-  (A reduce that drops nothing is legal and combines nothing.) They share
-  the pattern grammar, not the contract.
-- **"A mean is a sum you divide afterwards."** — reduce's third
-  argument does real means/maxes/mins natively; dividing a `'mean'` result
-  by the window size double-counts the normalisation.
-- **"'h w -> w' and 'h w -> 1 w' are the same reduction."** — Same numbers,
-  different SHAPE: (w,) vs (1, w). The singleton version survives
-  broadcasting against the original; the bare version may misalign
-  (np-3's keepdims lesson, verbatim). Drills specify which they grade.
+- **"A mean is a sum you divide afterwards."** `'mean'` already divides.
+  There is nothing left to do to the result.
+- **"`'h w -> h'` and `'h w -> h 1'` are the same."** Same numbers,
+  different shapes: `(h,)` against `(h, 1)`. Empty parentheses also mean a
+  kept axis: `'h w -> () w'` is `'h w -> 1 w'`.
+- **"The names that stay must keep their order."** They can move:
+  `'b c h w -> c b'` is allowed.
+- **"The third argument has to be one of the five strings."** It can be a
+  function that takes a tensor and a `dim`.
+  `einops.reduce(x, '(w d) -> w', t.std, d=7)` reads daily numbers as weeks
+  of 7 days and gives one standard deviation for each week.

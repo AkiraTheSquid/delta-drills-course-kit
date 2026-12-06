@@ -1,5 +1,32 @@
 # Lesson authoring format
 
+> ## 🔴 THE FADED RUNG IS RETIRED — DO NOT WRITE, IMPROVE OR SCAFFOLD FADED DRILLS
+>
+> Seth retired it on 2026-09-11 (`6f28df12`): "we shouldn't have the faded rung
+> anymore. it just go straight to solo". The backend never serves a faded drill
+> (`kc_ladder_math.DRILL_FLOOR = "partial"`, `kc_graph._STAGE_TO_RANKS` has no
+> faded ranks) and `practice/kc-practice.js` stopped queueing them on 2026-09-21.
+> The live ladder is **Lesson → Solo → Integrated**. Nothing below about Faded is
+> what a learner sees.
+>
+> **This mistake has been made REPEATEDLY.** Most recently 2026-11-02: an MA pass
+> spent its effort hand-scaffolding faded starters (q993–996, make-rays-2d) that
+> nobody is served, and MOVED a served Solo drill (q1131) onto the dead faded
+> list, taking it out of practice. Seth: "I don't want that mistake made again."
+>
+> Rules:
+> - Content effort goes to the LESSON (concept + worked examples) and to SOLO and
+>   INTEGRATED drills. Never to `## Faded practice`.
+> - Never move a drill from `independent:`/`integrated:` into `faded:` — that
+>   deletes it from practice.
+> - The `## Faded practice` section and `faded:` list survive only because the
+>   validators still require one item per segment (segment-gate carrier). Leave
+>   the existing stubs as they are; a new segment gets a minimal one.
+> - Converting faded ids into Solo drills (or deleting them) is allowed by Seth;
+>   it needs the validators' faded floors relaxed first.
+> - A brief, rubric or audit that says "fix the faded starters" is out of date —
+>   follow this box, and say so to whoever wrote it.
+
 One markdown file per knowledge point (KP): `lessons/<topic>/kp-<slug>.md`.
 Registry of KCs/lessons: `kc_registry.json`. Compile: `python3 scripts/compile_lessons.py`.
 Validate: `python3 scripts/validate_lessons.py [--coverage]` — executes every code fence
@@ -77,7 +104,7 @@ KP; the whole rung system exists to produce it.
 | Stage | Rung id (stored) | What is on screen | Authored as |
 |---|---|---|---|
 | 1 Lesson | `worked` | The lesson page: prose, several small runnable fences, one worked example per segment | `## Concept` + `## Worked example` |
-| 2 Faded | `faded` | The problem on the left, a mostly-written solution with `_____` blanks on the right, **and no example** | `## Faded practice` |
+| 2 Faded (🔴 RETIRED 2026-09-11, never served — see top) | `faded` | The problem on the left, a mostly-written solution with `_____` blanks on the right, **and no example** | `## Faded practice` |
 | 3 Solo | `partial` | Write the whole thing. **Some** items open with a worked example that introduces a new use of the concept; most do not | `## Solo practice` |
 | 4 Integrated | `solo` | Every idea in the concept at once, **never** an example | `## Integrated practice` |
 
@@ -409,11 +436,8 @@ check to land a problem; fix the problem.
    `pipeline/export_questions_json.py` → `scripts/compile_lessons.py` →
    `scripts/build_qmatrix.py` → `scripts/validate_lessons.py --coverage` →
    `This-Directory-Only/scripts/export_kc_atom_crosswalk.py` →
-   `pipeline/audit_question_bank.py --gate` →
-   `scripts/generate_colab_notebooks.py` + `scripts/compile_web_notebooks.py`.
-   Then `mod watch` on `lessons/`, `lessons/notebooks/`, `content-mcp/` and
-   `scripts/`. A math problem appears in a notebook as a prose cell with its
-   choices (`dd-mc<id>`) and no key — the practice page grades it.
+   `pipeline/audit_question_bank.py --gate`.
+   Then `mod watch` on `lessons/`, `content-mcp/` and `scripts/`.
 
 What the learner sees: the page in the lesson viewer, then a problem with a
 radio list where the editor would be; Submit is inert until a choice is

@@ -13,42 +13,107 @@ integrated: [1150, 1151, 1152, 1714, 1715, 1716, 1717]
 
 ## Concept: A triangle is spanned by two edge vectors
 
-Starting at vertex `A`, the vectors `B − A` and `C − A` span the triangle's plane, and every point of the plane is `A + u·(B − A) + v·(C − A)` for some pair `(u, v)`. The point is inside the triangle exactly when `u ≥ 0`, `v ≥ 0` and `u + v ≤ 1`. The weight left over, `1 − u − v`, belongs to `A`; the three weights are the point's barycentric coordinates, each in `[0, 1]` for an interior point.
-
-The reason the sum constraint is needed is that `u ≤ 1` and `v ≤ 1` on their own describe the *parallelogram* with corners `A`, `B`, `C` and `B + C − A` — twice the triangle, including the far corner past the edge `BC`. The line `u + v = 1` is that edge; requiring `u + v ≤ 1` keeps the half on `A`'s side. Endpoints are included, so a point exactly on an edge or at a vertex counts as inside. Stacking the two edge vectors as columns, `t.stack((b − a, c − a), dim=1)`, gives the `(3, 2)` matrix that maps `(u, v)` to a displacement from `A` — the same column-per-unknown rule as for segments.
+Starting at vertex `A`, the edge vectors `B − A` and `C − A` span the triangle's plane: every point of the plane is `A + u·(B − A) + v·(C − A)` for some pair `(u, v)`.
 
 ```python
 import torch as t
-a=t.tensor([2.,0.,0.]); b=t.tensor([2.,4.,
-                                    0.]); c=t.tensor([
-    2.,0.,4.])
+a=t.tensor([2.,0.,0.])
+b=t.tensor([2.,4.,0.])
+c=t.tensor([2.,0.,4.])
 p=a+.25*(b-a)+.5*(c-a)
 print(p)
 # Hidden checks
 assert p.tolist()==[2.,1.,2.]
 ```
 
-## Worked example
+Regrouped, the same point is a weighted sum of the three vertices: `(1 − u − v)·A + u·B + v·C`. The three weights add to `1`; they are the point's barycentric coordinates, and `t.stack((1 - u - v, u, v))` collects them.
 
-We judge three `(u, v)` pairs. The first is well inside; the second has both coordinates below `1` but their sum exceeds `1`, so it lies in the parallelogram's far corner; the third sits exactly on vertex `C`.
+```python
+u,v=t.tensor(.25),t.tensor(.5)
+w=t.stack((1-u-v,u,v))
+print(w)
+print(w[0]*a+w[1]*b+w[2]*c)
+# Hidden checks
+assert t.allclose(w[0]*a+w[1]*b+w[2]*c,p)
+```
+
+The point is inside the triangle exactly when all three weights are at least `0`: `u ≥ 0`, `v ≥ 0` and `u + v ≤ 1`. Edges and vertices count as inside. The sum test matters: `u ≤ 1` and `v ≤ 1` alone describe the PARALLELOGRAM `A, B, C, B + C − A`, twice the triangle.
+
+```python
+uv=t.tensor([[.2,.3],[.8,.7],[0.,1.]])
+print((uv>=0).all(dim=1)&(uv.sum(dim=1)<=1))
+print((uv>=0).all(dim=1)&(uv<=1).all(dim=1))
+# Hidden checks
+assert ((uv>=0).all(dim=1)&(uv.sum(dim=1)<=1)).tolist()==[True,False,True]
+```
+
+Strictly inside, edges excluded, swaps every `≥` for `>` and `≤` for `<`. The edge opposite `A`, from `B` to `C`, is where `u + v = 1`; floats rarely hit it exactly, so test `(u + v - 1).abs() < 1e-6`.
+
+The centroid is the point with all three weights `1/3`: the mean of the vertices, `tr.mean(dim=0)` when the vertices are the rows of `tr`.
+
+```python
+tr=t.stack((a,b,c))
+print(tr.mean(dim=0))
+# Hidden checks
+assert t.allclose(tr.mean(dim=0),(a+b+c)/3)
+```
+
+## Worked example: Locating points of a triangle by their coordinates
+
+The problem: the triangle `A = (0, 0, 1)`, `B = (4, 0, 1)`, `C = (0, 4, 1)`, and four coordinate pairs `(0.25, 0.25)`, `(0.5, 0.5)`, `(0.75, 0.5)`, `(0, 0)`. Find each point and its three weights, then decide which points are inside, strictly inside, and on edge `BC`. Finally find the centroid relative to the point `(1, 1, -1)`.
+
+The idea that applies: point from the two edge vectors; inside means all three weights at least `0`. Map the givens: the triangle lies in the plane `z = 1`; four pairs, so each test returns `(4,)`.
 
 ```python
 import torch as t
-uv=t.tensor([[.2,.3],[.8,.7],[0.,1.]])
-inside=(uv>=0).all(dim=1)&(uv.sum(dim=1)<=1)
-print(inside)
+tr=t.tensor([[0.,0.,1.],[4.,0.,1.],[0.,4.,1.]])
+a,b,c=tr
+uv=t.tensor([[.25,.25],[.5,.5],[.75,.5],[0.,0.]])
+u,v=uv[:,0],uv[:,1]
+pts=a+u[:,None]*(b-a)+v[:,None]*(c-a)
+print(pts)
 # Hidden checks
-assert inside.tolist()==[True,False,True]
+assert pts.tolist()==[[1.,1.,1.],[2.,2.,1.],[3.,2.,1.],[0.,0.,1.]]
 ```
 
-Replacing the sum test by the separate bounds `u <= 1` and `v <= 1` admits the second pair. That is the parallelogram, not the triangle — a bug that renders every triangle as a quadrilateral.
+The weights for `A`, `B`, `C`, one row per point. The third point's weight on `A` is negative.
 
 ```python
-parallelogram=(uv>=0).all(dim=1)&(uv<=1).all(dim=1)
-print(parallelogram)
+w=t.stack((1-u-v,u,v),dim=1)
+print(w)
 # Hidden checks
-assert parallelogram.tolist()==[True,True,True]
+assert t.allclose(w[2],t.tensor([-.25,.75,.5]))
 ```
+
+Inside: all weights at least `0`. Strictly inside: all above `0`. Only the first point is strictly inside; the second is on an edge and the fourth is vertex `A`.
+
+```python
+print((w>=0).all(dim=1))
+print((w>0).all(dim=1))
+# Hidden checks
+assert (w>=0).all(dim=1).tolist()==[True,True,False,True]
+assert (w>0).all(dim=1).tolist()==[True,False,False,False]
+```
+
+On edge `BC`: `u + v` within `1e-6` of `1`. That alone tests the edge's whole LINE, so combine it with the inside test to keep only the edge itself. Only the second point qualifies.
+
+```python
+on_bc=(u+v-1).abs()<1e-6
+print(on_bc)
+print(on_bc&(w>=0).all(dim=1))
+# Hidden checks
+assert (on_bc&(w>=0).all(dim=1)).tolist()==[False,True,False,False]
+```
+
+The centroid, relative to `(1, 1, -1)`.
+
+```python
+print(tr.mean(dim=0)-t.tensor([1.,1.,-1.]))
+# Hidden checks
+assert t.allclose(tr.mean(dim=0)-t.tensor([1.,1.,-1.]),t.tensor([1/3,1/3,2.]))
+```
+
+The first, second and fourth points are inside, only the first strictly; the second is on edge `BC`; the third is outside, past that edge.
 
 ## Faded practice
 
@@ -91,43 +156,111 @@ def solve(r,tr):
 
 ## Concept: Match a ray point to a triangle point
 
-A ray point is `O + s·D`; a triangle point is `A + u·(B − A) + v·(C − A)`. Setting them equal and moving unknowns left gives `−s·D + u·(B − A) + v·(C − A) = O − A`: three equations in three unknowns, with matrix columns `−D`, `B − A`, `C − A` and right-hand side `O − A`. The solution `(s, u, v)` reads as: travel `s` along the ray, then triangle coordinates `(u, v)`. A hit needs all of `s ≥ 0` (in front of the origin), `u ≥ 0`, `v ≥ 0` and `u + v ≤ 1`.
+A ray point is `O + s·D`; a triangle point is `A + u·(B − A) + v·(C − A)`. Set them equal and move the unknowns left: `−s·D + u·(B − A) + v·(C − A) = O − A`. That is three equations in three unknowns, with matrix columns `−D`, `B − A`, `C − A` and right-hand side `O − A`.
 
-The reason the first column is `−D` rather than `D` is the side of the equation it was moved from; use `D` and `s` comes out negated, so every forward hit looks like it is behind the camera. The reason for a validity mask, as with segments, is that a ray parallel to the triangle's plane, or a degenerate triangle, makes the matrix singular: test `det(m).abs() >= 1e-8`, substitute the `3 × 3` identity where it fails so a batched solve cannot raise, and mask those pairs out afterwards. Under this contract they are misses.
-
-```python
-import torch as t
-m=t.tensor([[-1.,0.,0.],[0.,4.,0.],[0.,0.,4.]])
-suv=t.linalg.solve(m,t.tensor([-2.,1.,2.]))
-print(suv)
-# Hidden checks
-assert suv.tolist()==[2.,.25,.5]
-```
-
-## Worked example
-
-We assemble the system for a ray from the origin along `+x` and a triangle standing in the plane `x = 3`. The first column is `−D`; the other two are the edges from `A`.
+The first column is `−D` because `s·D` moved across the equals sign. Use `D` instead and `s` comes out negated: every hit in front looks like it is behind.
 
 ```python
 import torch as t
 o=t.tensor([0.,0.,0.]); d=t.tensor([1.,0.,0.])
-a=t.tensor([3.,-1.,-1.]); b=t.tensor([
-    3.,1.,-1.]); c=t.tensor([3.,-1.,1.])
+a=t.tensor([3.,-1.,-1.])
+b=t.tensor([3.,1.,-1.])
+c=t.tensor([3.,-1.,1.])
 m=t.stack((-d,b-a,c-a),dim=1)
 print(m)
 # Hidden checks
 assert m.tolist()==[[-1.,0.,0.],[0.,2.,0.],[0.,0.,2.]]
 ```
 
-Solving against `O − A` gives `s = 3` — three direction-lengths to reach the plane — and `(u, v) = (0.5, 0.5)`, the midpoint of edge `BC`, which is on the boundary and therefore a hit.
+The solution `(s, u, v)` reads as: travel `s` along the ray, landing at triangle coordinates `(u, v)`.
 
 ```python
 suv=t.linalg.solve(m,o-a)
-s,u,v=suv
-print(suv, bool((s>=0)&(u>=0)&(v>=0)&(u+v<=1)))
+print(suv)
 # Hidden checks
-assert suv.tolist()==[3.,.5,.5] and bool((s>=0)&(u>=0)&(v>=0)&(u+v<=1))
+assert suv.tolist()==[3.,.5,.5]
 ```
+
+A ray parallel to the triangle's plane, or a flat triangle, makes the matrix singular. As with segments: test `det(m).abs() >= 1e-8`, solve with the `3 × 3` identity in its place, and count the pair as a miss.
+
+```python
+flat=t.stack((-t.tensor([0.,1.,0.]),b-a,c-a),dim=1)
+print(t.linalg.det(flat))
+# Hidden checks
+assert float(t.linalg.det(flat))==0
+```
+
+A hit needs the ray part and the triangle part: `s ≥ 0` (in front of the origin), and `(u, v)` inside. Dropping `s ≥ 0` asks whether the ray's whole LINE meets the triangle; adding `s ≤ 1` asks whether it meets it within one direction length.
+
+## Worked example: Deciding a ray-triangle hit and reporting it
+
+The problem: the triangle `tr` from the last example, `A = (0, 0, 1)`, `B = (4, 0, 1)`, `C = (0, 4, 1)`, and the ray `r` from `(1, 1, -1)` along `(0, 0, 1)`. Decide whether the ray hits; report `s` or `-1`, the hit point, its vertex weights and its distance from `A`. Test the variants: within one direction length, line only, strictly inside, on edge `BC`. Then reverse the ray.
+
+The idea: build and safely solve the 3×3 system, then test `s` and `(u, v)`. Map the givens: `r` is `[origin, direction]`, `tr` is `[A, B, C]`; both unpack by rows.
+
+```python
+import torch as t
+r=t.tensor([[1.,1.,-1.],[0.,0.,1.]])
+tr=t.tensor([[0.,0.,1.],[4.,0.,1.],[0.,4.,1.]])
+o,d=r
+a,b,c=tr
+m=t.stack((-d,b-a,c-a),dim=1)
+valid=t.linalg.det(m).abs()>=1e-8
+print(m)
+print(valid)
+# Hidden checks
+assert bool(valid)
+```
+
+Solve safely: `s = 2` direction lengths to the plane `z = 1`, landing at `(u, v) = (0.25, 0.25)`.
+
+```python
+suv=t.linalg.solve(t.where(valid,m,t.eye(3)),o-a)
+s,u,v=suv
+print(suv)
+# Hidden checks
+assert t.allclose(suv,t.tensor([2.,.25,.25]))
+```
+
+The verdict and its variants. In front and inside: a hit. Within one direction length: no, `s = 2`. Strictly inside: yes. On edge `BC`: no.
+
+```python
+hit=valid&(s>=0)&(u>=0)&(v>=0)&(u+v<=1)
+print(hit)
+print(hit&(s<=1))
+print(valid&(s>=0)&(u>0)&(v>0)&(u+v<1))
+print(hit&((u+v-1).abs()<1e-6))
+# Hidden checks
+assert bool(hit) and not bool(hit&(s<=1))
+```
+
+Reports, each with its fallback for a miss. The ray parameter is `2`; the point is `O + s·D = (1, 1, 1)`; the weights are `(0.5, 0.25, 0.25)`; the distance from `A` is `√2`.
+
+```python
+p=o+s*d
+print(t.where(hit,s,-1.))
+print(t.where(hit,p,t.zeros(3)))
+print(t.where(hit,t.stack((1-u-v,u,v)),t.zeros(3)))
+print(t.where(hit,(p-a).norm(),-1.))
+# Hidden checks
+assert t.where(hit,p,t.zeros(3)).tolist()==[1.,1.,1.]
+assert t.allclose(t.where(hit,(p-a).norm(),-1.),t.tensor(2**.5))
+```
+
+Reversed, along `(0, 0, -1)`: the line still crosses the triangle at the same point, now `s = -2`. The line test passes; the ray test fails.
+
+```python
+d2=-d
+m2=t.stack((-d2,b-a,c-a),dim=1)
+s2,u2,v2=t.linalg.solve(m2,o-a)
+line=(u2>=0)&(v2>=0)&(u2+v2<=1)
+print(s2)
+print(line, line&(s2>=0))
+# Hidden checks
+assert t.allclose(s2,t.tensor(-2.)) and bool(line) and not bool(line&(s2>=0))
+```
+
+The ray hits at `(1, 1, 1)` with `s = 2` and weights `(0.5, 0.25, 0.25)`; reversed, only its line meets the triangle.
 
 ## Faded practice
 

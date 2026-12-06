@@ -14,10 +14,7 @@ is checked rather than remembered.
 
 Runs via `mod watch` — exit 0 = PASS, exit non-zero = FAIL.
 """
-import contextlib
 import multiprocessing
-import io
-import re
 import sys
 import os
 from concurrent.futures import ProcessPoolExecutor
@@ -100,93 +97,6 @@ def check_invariants():
     )
 
 
-# ── The in-notebook checker ───────────────────
-def check_colab_grader():
-    """The grader compiled into every Colab notebook mirrors the runtime too.
-
-    `dd_check` is what a learner is told to trust when the tutor is not
-    watching, and it is the one grader that ships to a machine we cannot
-    inspect. Graded here, not grepped, for the same reason as the two mirrors
-    above — and against the same two cases, which are the drifts that have
-    actually happened.
-    """
-    import colab_cells
-
-    src = colab_cells.grader_source()
-    assert 'def dd_check(' in src, 'grader_source no longer carries dd_check'
-
-    printed = []
-
-    def graded(solution, cases):
-        ns = {'__name__': '__main__'}
-        exec(src, ns)
-        ns['_DD_TESTS'] = {'1': {'fn': 'solve', 'cases': cases}}
-        exec(solution, ns)
-        # dd_check talks to the learner; a watch run is not the audience. The
-        # text is kept, though — it is also the reporting channel (below).
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            ok = eval('dd_check(1, verbose=False)', ns)
-        printed.append(buf.getvalue())
-        return ok
-
-    # Mirror 1: numpy is always available, so a fixture may use it even in a
-    # torch drill — np.load is the only route to the ARENA image.
-    assert graded(
-        'def solve(x):\n    return x * 2\n',
-        [{'setup_code': 'v = np.array([1, 2, 3])', 'call': 'list(solve(v))',
-          'expected_expr': '[2, 4, 6]'}],
-    ), 'dd_check no longer provides numpy — ARENA-fixture drills would fail in Colab'
-
-    # Mirror 2: expected_expr is evaluated against a FRESH setup run, so a
-    # solution that mutates its input cannot poison its own expectation.
-    assert graded(
-        'def solve(xs):\n    out = list(xs)\n    xs.clear()\n    return out\n',
-        [{'setup_code': 'xs = [1, 2, 3]', 'call': 'solve(xs)', 'expected_expr': 'xs'}],
-    ), 'dd_check stopped re-running setup before expected_expr — in-place drills misgrade'
-
-    # And it must still fail a wrong answer: a checker that says yes to
-    # everything is worse than no checker at all.
-    assert not graded(
-        'def solve(xs):\n    return [x * 3 for x in xs]\n',
-        [{'setup_code': 'xs = [1, 2, 3]', 'call': 'solve(xs)', 'expected_expr': '[2, 4, 6]'}],
-    ), 'dd_check passes a wrong answer'
-
-    # ── The line is the wire ──────────────────────────────────────────
-    # `dd_check`'s summary is not just for the learner: it is the ONLY way a
-    # notebook can tell the app how a problem went. A cell's rich output is
-    # sandboxed away from the Colab page and a beacon would need a token pasted
-    # into the notebook, so `extension/content/colab_focus.js` reads this
-    # printed text off the DOM. Reword it without telling that file and the app
-    # silently stops recording anything a learner does in Colab.
-    pattern = r"(✅|❌) Problem (\d+) — "
-    focus = os.path.join(_DIR, "..", "extension", "content", "colab_focus.js")
-    with open(focus, encoding="utf-8") as fh:
-        reader = fh.read()
-    assert pattern in reader, (
-        f"extension/content/colab_focus.js no longer looks for {pattern!r} — "
-        f"it is the only channel from the notebook back to the app"
-    )
-    assert len(printed) >= 2, "expected dd_check output to inspect"
-    for text in printed:
-        assert re.search(pattern, text), (
-            f"dd_check printed {text.strip()[:80]!r}, which the extension's "
-            f"reader ({pattern!r}) cannot parse — the app would record nothing"
-        )
-
-    # The fixture the einops drills load has to be somewhere the notebook can
-    # reach, and that URL is compiled into every one of them.
-    assert colab_cells.FIXTURE_URL.startswith('https://'), f'bad FIXTURE_URL: {colab_cells.FIXTURE_URL}'
-    assert 'numbers.npy' in colab_cells.FIXTURE_URL, (
-        f'FIXTURE_URL no longer points at the digits fixture: {colab_cells.FIXTURE_URL}'
-    )
-    publish = open(os.path.join(_DIR, 'publish_colab_notebooks.sh'), encoding='utf-8').read()
-    assert 'numbers.npy' in publish, (
-        'publish_colab_notebooks.sh stopped shipping numbers.npy — the URL '
-        'compiled into every notebook would 404 and the einops drills die'
-    )
-
-
 # ── Solution / prerequisite ratchet ───────────
 def check_solution_prereq_ratchet():
     """No drill may require syntax its own concept has not been taught yet.
@@ -211,14 +121,11 @@ def check_solution_prereq_ratchet():
     baseline should never turn the build red.
     """
     import audit_solution_prereqs as A
+    from guard_checks import one_gate
 
-    violations = A.find(A.SURFACES)
-    known = A.load_baseline()
-    assert known is not None, (
-        'solution_prereq_baseline.json is missing — the ratchet cannot tell '
-        'new debt from old; re-record it with '
-        'audit_solution_prereqs.py --write-baseline')
-    new = sorted({A.key(v) for v in violations} - known)
+    # Through the one course gate (backend app/course_model/gate.py), the
+    # same entry check_pack and every pack path call.
+    new = one_gate().code_new()
     assert not new, (
         f'{len(new)} drill(s) require syntax their concept has not reached: '
         + '; '.join(new[:6])
@@ -423,30 +330,25 @@ if __name__ == '__main__':
         print('FAIL: watch.py needs assertions enabled (do not run under -O)',
               file=sys.stderr)
         sys.exit(1)
-    checks = [check_imports, check_public_api, check_invariants, check_colab_grader,
+    checks = [check_imports, check_public_api, check_invariants,
               check_solution_prereq_ratchet, check_solution_symbol_coverage,
               check_symbol_index_is_current,
               check_arena_grounding_ratchet, check_declared_symbols_are_drilled,
               check_arena_index_is_current, check_graph_structure_ratchet,
               check_prose_prereq_ratchet]
-    # The public course kit (ops/course-kit/publish.py) ships these scripts but
-    # not the Colab extension the grader mirror is compared against. Its root
-    # marker scopes the skip to the kit; in this repo the check always runs.
-    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.course-kit')):
-        checks.remove(check_colab_grader)
     # The ratchets independently read the same large content corpus. Running
     # them one after another makes this lightweight watcher exceed Modulario's
     # ten-second scoped-watch budget, even though each check passes. Keep the
     # import/API/invariant checks first, then run the corpus scans in forked
     # workers so their read-only work overlaps.
-    for fn in checks[:4]:
+    for fn in checks[:3]:
         try:
             fn()
         except Exception as e:
             print(f"FAIL {fn.__name__}: {e}", file=sys.stderr)
             sys.exit(1)
 
-    remaining = checks[4:]
+    remaining = checks[3:]
     try:
         context = multiprocessing.get_context('fork')
         with ProcessPoolExecutor(

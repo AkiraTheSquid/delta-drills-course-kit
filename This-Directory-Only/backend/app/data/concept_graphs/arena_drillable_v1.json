@@ -4475,6 +4475,160 @@
         "drill-atom",
         "refusal-direction"
       ]
+    },
+    {
+      "id": "lm-auroc",
+      "title": "AUROC from pairwise comparisons",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: wins plus half ties over all pairs.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-bootstrap-ci",
+      "title": "Bootstrap interval for a statistic",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: resample with replacement, quantiles of the recomputed statistic.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-control-confound",
+      "title": "Control phrase and prompt-length checks",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: primary minus control, AUROC of prompt length.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-forced-logprob",
+      "title": "Log-probability of forced tokens",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: log_softmax over the vocabulary, paired index, sum over the phrase.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-forced-sequence",
+      "title": "Assemble prefix, reasoning and phrase",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: concatenate the pieces, find where the phrase starts, tokenise in context.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-next-token-row",
+      "title": "Pick the logits row that predicts a position",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: row p scores token p + 1; rows for a span.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-padded-batch",
+      "title": "Right-pad sequences and pick per-row rows",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: pad, mask, per-row start rows.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-prompt-score",
+      "title": "Maximum over rollouts and positions",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: pad ragged traces with -inf, reduce with max, first k rollouts.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-reasoning-cut",
+      "title": "Cut reasoning at the first stop token",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: first stop index, unfinished rollouts.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-sentence-boundaries",
+      "title": "Sentence boundary positions",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: lookup table over the vocabulary, positions after sentence-ending tokens.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
+    },
+    {
+      "id": "lm-verbalisation-baseline",
+      "title": "Fraction of rollouts a judge flagged",
+      "topic": "PyTorch",
+      "subtopic": "PyTorch: lm-1",
+      "node_type": "concept",
+      "kind": "skill",
+      "tier": "core",
+      "description": "Logit-monitor unit: mean of flags over the first k rollouts.",
+      "tags": [
+        "drill-atom",
+        "logit-monitor"
+      ]
     }
   ],
   "prerequisite_edges": [
@@ -9537,6 +9691,216 @@
       "is_encompassing": false,
       "propagation_weight": 0.0,
       "rationale": "[builds-on] the table reports the addition result"
+    },
+    {
+      "prerequisite_id": "index-by-tensor",
+      "dependent_id": "lm-next-token-row",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the next token's score is read with an index tensor"
+    },
+    {
+      "prerequisite_id": "lm-next-token-row",
+      "dependent_id": "lm-forced-logprob",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the phrase is scored on the rows that predict it"
+    },
+    {
+      "prerequisite_id": "log-sum-exp-stability",
+      "dependent_id": "lm-forced-logprob",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] log_softmax is scores minus their log-sum-exp"
+    },
+    {
+      "prerequisite_id": "einops-reduce",
+      "dependent_id": "lm-forced-logprob",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] the phrase score is a sum reduction over the token axis"
+    },
+    {
+      "prerequisite_id": "lm-next-token-row",
+      "dependent_id": "lm-forced-sequence",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the phrase start decides which rows are read"
+    },
+    {
+      "prerequisite_id": "stack-vs-cat",
+      "dependent_id": "lm-forced-sequence",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] the sequence is a concatenation"
+    },
+    {
+      "prerequisite_id": "index-by-tensor",
+      "dependent_id": "lm-reasoning-cut",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] positions are compared and selected with tensors"
+    },
+    {
+      "prerequisite_id": "lm-reasoning-cut",
+      "dependent_id": "lm-sentence-boundaries",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] boundaries are searched inside the cut reasoning"
+    },
+    {
+      "prerequisite_id": "index-by-tensor",
+      "dependent_id": "lm-sentence-boundaries",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] the lookup table is indexed by token ids"
+    },
+    {
+      "prerequisite_id": "lm-forced-logprob",
+      "dependent_id": "lm-padded-batch",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] each padded row is scored as a forced phrase"
+    },
+    {
+      "prerequisite_id": "lm-forced-sequence",
+      "dependent_id": "lm-padded-batch",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the batch rows are forced sequences"
+    },
+    {
+      "prerequisite_id": "broadcasting-rules",
+      "dependent_id": "lm-padded-batch",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] the mask and the row table are broadcast comparisons and sums"
+    },
+    {
+      "prerequisite_id": "lm-forced-logprob",
+      "dependent_id": "lm-prompt-score",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the table entries are forced-phrase scores"
+    },
+    {
+      "prerequisite_id": "lm-sentence-boundaries",
+      "dependent_id": "lm-prompt-score",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] one score per boundary"
+    },
+    {
+      "prerequisite_id": "einops-reduce",
+      "dependent_id": "lm-prompt-score",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] the prompt score is a max reduction"
+    },
+    {
+      "prerequisite_id": "lm-prompt-score",
+      "dependent_id": "lm-auroc",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] AUROC compares prompt scores"
+    },
+    {
+      "prerequisite_id": "broadcasting-rules",
+      "dependent_id": "lm-auroc",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": false,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[uses] all pairs are compared by broadcasting"
+    },
+    {
+      "prerequisite_id": "lm-auroc",
+      "dependent_id": "lm-bootstrap-ci",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the interval recomputes AUROC on resamples"
+    },
+    {
+      "prerequisite_id": "lm-auroc",
+      "dependent_id": "lm-verbalisation-baseline",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the baseline is judged by the same AUROC"
+    },
+    {
+      "prerequisite_id": "lm-prompt-score",
+      "dependent_id": "lm-control-confound",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] the control is subtracted before the maximum"
+    },
+    {
+      "prerequisite_id": "lm-auroc",
+      "dependent_id": "lm-control-confound",
+      "weight": 1.0,
+      "confidence": 0.8,
+      "is_hard_gate": true,
+      "is_encompassing": false,
+      "propagation_weight": 0.0,
+      "rationale": "[builds-on] prompt length is tested with the same AUROC"
     }
   ],
   "lessons": [],
@@ -15460,6 +15824,710 @@
       "role": "primary",
       "weight": 1,
       "notes": "Refusal-direction course drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1815",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1816",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1817",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1818",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1819",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1820",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1821",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1822",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1823",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1824",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1825",
+      "concept_id": "lm-next-token-row",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1826",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1827",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1828",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1829",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1830",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1831",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1832",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1833",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1834",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1835",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1836",
+      "concept_id": "lm-forced-logprob",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1837",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1838",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1839",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1840",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1841",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1842",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1843",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1844",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1845",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1846",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1847",
+      "concept_id": "lm-forced-sequence",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1848",
+      "concept_id": "lm-reasoning-cut",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1849",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1850",
+      "concept_id": "lm-reasoning-cut",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1851",
+      "concept_id": "lm-reasoning-cut",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1852",
+      "concept_id": "lm-reasoning-cut",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1853",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1854",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1855",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1856",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1857",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1858",
+      "concept_id": "lm-sentence-boundaries",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1859",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1860",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1861",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1862",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1863",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1864",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1865",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1866",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1867",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1868",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1869",
+      "concept_id": "lm-padded-batch",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1870",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1871",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1872",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1873",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1874",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1875",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1876",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1877",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1878",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1879",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1880",
+      "concept_id": "lm-prompt-score",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1881",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1882",
+      "concept_id": "lm-bootstrap-ci",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1883",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1884",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1885",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1886",
+      "concept_id": "lm-bootstrap-ci",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1887",
+      "concept_id": "lm-bootstrap-ci",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1888",
+      "concept_id": "lm-bootstrap-ci",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1889",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1890",
+      "concept_id": "lm-bootstrap-ci",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1891",
+      "concept_id": "lm-auroc",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1892",
+      "concept_id": "lm-verbalisation-baseline",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1893",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1894",
+      "concept_id": "lm-verbalisation-baseline",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1895",
+      "concept_id": "lm-verbalisation-baseline",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1896",
+      "concept_id": "lm-verbalisation-baseline",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1897",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1898",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1899",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1900",
+      "concept_id": "lm-verbalisation-baseline",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1901",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
+    },
+    {
+      "source_bank": "delta_drills",
+      "problem_ref": "1902",
+      "concept_id": "lm-control-confound",
+      "role": "primary",
+      "weight": 1,
+      "notes": "Logit-monitor unit drill."
     }
   ],
   "mastery_gate": {

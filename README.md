@@ -56,6 +56,14 @@ tells you what to fix. For image occlusion, `study_diagram_preview` draws the
 picture with a grid and the numbered boxes, so you can see whether a box
 covers its label.
 
+A question can also be **multi-part**: one scenario answered a part at a time,
+where a part is a dropdown, a multiple choice, code the learner writes and
+runs, or a written answer (`study_staged_guide` shows the fields and a full
+example). `study_check` runs each code part on your computer: its model answer
+must pass the part's own tests. On Linux with `bubblewrap` installed the run
+is sandboxed (no network, none of your files); elsewhere it is an ordinary
+process, so only check a course whose code parts you wrote or have read.
+
 ### Publishing it live (no pull request, no waiting)
 
 When `study_check` says `ok`, ask Claude to **publish** it (`study_publish`).

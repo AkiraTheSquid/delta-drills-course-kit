@@ -546,5 +546,13 @@ window.DD_GLOSSARY.kcLesson = {
   "refusal.pick-layer": ["Refusal direction (Arditi et al. 2024)", "Pick the layer where the direction works"],
   "refusal.direction-ablation": ["Refusal direction (Arditi et al. 2024)", "Ablate the direction: remove its component everywhere"],
   "refusal.activation-addition": ["Refusal direction (Arditi et al. 2024)", "Add the direction to make a harmless prompt look harmful"],
-  "refusal.read-intervention-table": ["Refusal direction (Arditi et al. 2024)", "Read the saved intervention table without over-reading it"]
+  "refusal.read-intervention-table": ["Refusal direction (Arditi et al. 2024)", "Read the saved intervention table without over-reading it"],
+  "monitor.next-token-logits": ["Logit monitor for evaluation awareness (Goodfire 2026)", "Row p of the logits scores the token at position p + 1"],
+  "monitor.forced-logprob": ["Logit monitor for evaluation awareness (Goodfire 2026)", "The log-probability of a forced phrase"],
+  "monitor.forced-sequence": ["Logit monitor for evaluation awareness (Goodfire 2026)", "Build the forced sequence and tokenise the phrase in context"],
+  "monitor.reasoning-boundaries": ["Logit monitor for evaluation awareness (Goodfire 2026)", "Cut the reasoning at its end and find the sentence boundaries"],
+  "monitor.padded-batch": ["Logit monitor for evaluation awareness (Goodfire 2026)", "Score many forced sequences in one padded batch"],
+  "monitor.prompt-score": ["Logit monitor for evaluation awareness (Goodfire 2026)", "One score per prompt: the maximum over rollouts and positions"],
+  "monitor.auroc": ["Logit monitor for evaluation awareness (Goodfire 2026)", "AUROC with a bootstrap interval"],
+  "monitor.baselines": ["Logit monitor for evaluation awareness (Goodfire 2026)", "Baselines and confounds: verbalisation, a control phrase, prompt length"]
 };

@@ -15,9 +15,6 @@ from the last export — so a drill just added with `drill_add` was "not in
 bank" and the page that lists it could never pass. Validate also reads
 `qmatrix_tags.json` for its coverage check, so qmatrix precedes it too.
 
-The two notebook steps follow compile (both read lessons_structured.json): the
-lessons watcher fails any unit without a Colab entry and a web notebook, so a
-unit made by `course_create` could never pass until something generated them.
 `symbols` rebuilds question_symbol_kcs.json from the bank + qmatrix (the scripts
 watcher fails a stale one), so it follows qmatrix.
 """
@@ -67,10 +64,19 @@ STEPS = {
     "qmatrix": lambda: _script(paths.QMATRIX_SCRIPT),
     "export": lambda: _script(paths.EXPORT_SCRIPT),
     "audit_bank": lambda: _script(paths.BANK_AUDIT, "--gate"),
-    "colab": lambda: _script(paths.COLAB_NOTEBOOKS_SCRIPT),
     "symbols": lambda: _script(paths.SCRIPTS / "build_symbol_prereqs.py"),
-    "notebooks": lambda: _script(paths.WEB_NOTEBOOKS_SCRIPT),
+    # Taught before used, through THE one course gate (backend
+    # app/course_model/gate.py): the entry the watchers and every pack path call.
+    "prereq_gate": lambda: _prereq_gate(),
 }
+
+
+def _prereq_gate() -> dict:
+    cli = paths.THIS_ONLY / "backend" / "scripts" / "course_gate_report.py"
+    if not cli.exists():        # the public course kit ships no backend scripts
+        return {"ok": True, "skipped": "the one gate is not in this checkout (course kit): NOT run here"}
+    return _script(cli, "--gate")
+
 
 AUDITS = {
     "symbol_coverage": "audit_symbol_coverage.py",
@@ -102,14 +108,15 @@ def check_all(fast: bool = False) -> dict:
     `fast` skips the two slow steps (fence execution and the bank export) —
     useful while iterating on registry structure, never sufficient to ship.
     """
-    order = ["compile", "qmatrix"] if fast else ["export", "compile", "colab", "notebooks", "qmatrix", "symbols", "validate", "audit_bank"]
+    order = ["compile", "qmatrix"] if fast else ["export", "compile", "qmatrix", "symbols", "validate", "audit_bank", "prereq_gate"]
     results = []
     for name in order:
         result = step(name)
         results.append({"step": name, **result})
         if not result.get("ok"):
             return {"ok": False, "failed_at": name, "steps": results}
-    return {"ok": True, "steps": results}
+    skipped = [r["step"] for r in results if r.get("skipped")]
+    return {"ok": True, "steps": results, **({"not_run": skipped} if skipped else {})}
 
 
 def folder_watchers(folders: list[str] | None = None) -> dict:

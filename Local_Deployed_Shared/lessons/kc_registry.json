@@ -97,6 +97,12 @@
    "topic": "PyTorch",
    "title": "Refusal direction (Arditi et al. 2024)",
    "subtopic_key": "PyTorch: rd-1"
+  },
+  {
+   "id": "lm-1",
+   "topic": "PyTorch",
+   "title": "Logit monitor for evaluation awareness (Goodfire 2026)",
+   "subtopic_key": "PyTorch: lm-1"
   }
  ],
  "kcs": [
@@ -1781,6 +1787,136 @@
     "refusal.pick-layer": 0.4,
     "refusal.direction-ablation": 0.4,
     "refusal.activation-addition": 0.4
+   }
+  },
+  {
+   "id": "monitor.next-token-logits",
+   "lesson": "lm-1",
+   "title": "Row p of the logits scores the token at position p + 1",
+   "syntax": false,
+   "prereqs": [
+    "tensor.indexed-selection",
+    "torch.argmin-argmax",
+    "torch.slicing-views"
+   ],
+   "encompassing": {
+    "tensor.indexed-selection": 0.3
+   }
+  },
+  {
+   "id": "monitor.forced-logprob",
+   "lesson": "lm-1",
+   "title": "The log-probability of a forced phrase",
+   "syntax": false,
+   "prereqs": [
+    "monitor.next-token-logits",
+    "tensor.stable-probabilities",
+    "tensor.indexed-selection",
+    "einops.reduce-model"
+   ],
+   "encompassing": {
+    "monitor.next-token-logits": 0.4,
+    "tensor.stable-probabilities": 0.2,
+    "einops.reduce-model": 0.2
+   }
+  },
+  {
+   "id": "monitor.forced-sequence",
+   "lesson": "lm-1",
+   "title": "Build the forced sequence and tokenise the phrase in context",
+   "syntax": false,
+   "prereqs": [
+    "monitor.next-token-logits",
+    "torch.stack-concat-interleave",
+    "python.control-flow",
+    "tensor.row-normalization"
+   ],
+   "encompassing": {
+    "torch.stack-concat-interleave": 0.2
+   }
+  },
+  {
+   "id": "monitor.reasoning-boundaries",
+   "lesson": "lm-1",
+   "title": "Cut the reasoning at its end and find the sentence boundaries",
+   "syntax": false,
+   "prereqs": [
+    "tensor.indexed-selection",
+    "torch.boolean-masking",
+    "tensor.row-normalization",
+    "einops.reduce-model"
+   ],
+   "encompassing": {
+    "tensor.indexed-selection": 0.2,
+    "torch.boolean-masking": 0.2
+   }
+  },
+  {
+   "id": "monitor.padded-batch",
+   "lesson": "lm-1",
+   "title": "Score many forced sequences in one padded batch",
+   "syntax": false,
+   "prereqs": [
+    "monitor.forced-logprob",
+    "monitor.forced-sequence",
+    "torch.constructors",
+    "torch.slice-assignment",
+    "torch.broadcasting-rules",
+    "python.control-flow"
+   ],
+   "encompassing": {
+    "monitor.forced-logprob": 0.4,
+    "monitor.forced-sequence": 0.2,
+    "torch.broadcasting-rules": 0.2
+   }
+  },
+  {
+   "id": "monitor.prompt-score",
+   "lesson": "lm-1",
+   "title": "One score per prompt: the maximum over rollouts and positions",
+   "syntax": false,
+   "prereqs": [
+    "monitor.forced-logprob",
+    "monitor.reasoning-boundaries",
+    "einops.reduce-model",
+    "torch.constructors",
+    "torch.stack-concat-interleave",
+    "torch.slice-assignment",
+    "python.control-flow"
+   ],
+   "encompassing": {
+    "einops.reduce-model": 0.3
+   }
+  },
+  {
+   "id": "monitor.auroc",
+   "lesson": "lm-1",
+   "title": "AUROC with a bootstrap interval",
+   "syntax": false,
+   "prereqs": [
+    "monitor.prompt-score",
+    "torch.broadcasting-rules",
+    "torch.boolean-masking",
+    "torch.random-seeding"
+   ],
+   "encompassing": {
+    "monitor.prompt-score": 0.2,
+    "torch.broadcasting-rules": 0.2
+   }
+  },
+  {
+   "id": "monitor.baselines",
+   "lesson": "lm-1",
+   "title": "Baselines and confounds: verbalisation, a control phrase, prompt length",
+   "syntax": false,
+   "prereqs": [
+    "monitor.auroc",
+    "monitor.prompt-score",
+    "tensor.row-normalization"
+   ],
+   "encompassing": {
+    "monitor.auroc": 0.4,
+    "monitor.prompt-score": 0.3
    }
   }
  ]

@@ -50,8 +50,7 @@
    as `submission_mode: "mc"` rows; `scripts/compile_lessons.py` →
    `lessons_structured.json` (`kind: "math"`); `scripts/build_qmatrix.py`;
    `scripts/validate_lessons.py --coverage` (runs `validate_math.py`);
-   `export_kc_atom_crosswalk.py`; `audit_question_bank.py --gate`;
-   `generate_colab_notebooks.py` + `compile_web_notebooks.py`.
+   `export_kc_atom_crosswalk.py`; `audit_question_bank.py --gate`.
 3. Backend `app/math_questions.py` loads the same rows at boot; `/submit`
    grades by key compare (`grading.grade_choice`).
 4. Frontend: `DeltaMath.mount(q)` swaps the editor for a radio list.
@@ -81,15 +80,11 @@
 
 ## Known Issues, Recurring Bugs, and Pain Points (and How to Prevent Them)
 
-- **Notebook shows no check cell for a math problem** — `RESOLVED`
-  - When it happens: `compile_web_notebooks.py` on a lesson with mc rows.
-  - Symptom: `notebooks/watch.py` "advertises problem N but has no
-    dd-qN-check cell".
-  - Root cause: the `dd-q<n>` id grammar promises an editor + checker.
-  - Prevention/fix: `colab_cells.mc_problem_cell` emits math problems as
-    prose (`dd-mc<n>`, choices listed, no key); the practice page grades.
+- None open.
 
 ## Recent Changes
+- 2026-11-09 (pass 2): `compile_web_notebooks.py` deleted; its resolved "no check cell" issue went with it.
+- 2026-11-09: the in-app web notebooks were deleted; the flow no longer runs `compile_web_notebooks.py` (Colab notebooks unchanged).
 - 2026-09-25: **MC format decoupled from the Mathematics topic.** A code KP
   may carry `kp-<slug>.problems.json` (MC ids only on independent /
   integrated; `validate_lessons.check_kp` exempts them from the code-only

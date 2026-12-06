@@ -13,27 +13,56 @@ integrated: [1029, 1030, 1031, 1686, 1687, 1688, 1689]
 
 ## Concept: Paired index tensors pick one entry per row
 
-An integer tensor used as an index is a list of requests: `prices[items]` returns the entries at those positions, in request order, repeats included. Indexing is not sorting and not de-duplication; it answers exactly the questions asked. With two index tensors, one per axis, the requests are paired up position by position: `x[rows, cols]` returns `x[rows[0], cols[0]]`, then `x[rows[1], cols[1]]`, and so on, so the result has the shape of the index tensors, not of `x`.
+Classifiers, games and lookups all need "the value at column `ids[i]` of row `i`": the score given to the true class, the reward of the chosen action. Integer tensors used as indices do this.
 
-The common need is "the value at column `ids[i]` of row `i`" — the score a classifier gave the true class, the chosen action's reward. The row index is then just `0, 1, 2, …`, which is `t.arange(b)`, and the column index is `ids` itself: `x[t.arange(b), ids]` has shape `(b,)`. The reason to build the row index explicitly is that `x[:, ids]` would mean something else — every row at every requested column, shape `(b, b)` — because a slice on the row axis is not paired with the column requests, it is crossed with them.
+An integer tensor used as an index is a list of requests. `prices[items]` returns the entries at those positions, in request order, repeats included. Indexing is not sorting and not de-duplication.
 
 ```python
 import torch as t
-x=t.tensor([[10.,20.,30.],[40.,50.,60.]])
-ids=t.tensor([2,0])
-chosen=x[t.arange(2),ids]
-print(chosen)
+prices=t.tensor([4.,7.,2.])
+items=t.tensor([2,0,2])
+print(prices[items])
 # Hidden checks
-assert chosen.tolist()==[30.,40.]
+assert prices[items].tolist()==[2.,4.,2.]
 ```
 
-## Worked example
+With two index tensors of the same shape, one per axis, the requests are PAIRED position by position: `x[rows, cols]` returns `x[rows[0], cols[0]]`, then `x[rows[1], cols[1]]`, and so on. The result has the shape of the index tensors, not of `x`. (Index tensors of different shapes are first broadcast against each other; this lesson only pairs equal shapes.)
 
-A batch of three examples has logits for four classes, and `y` holds the true class of each example. We want each example's score for its own true class. The pairs are `(0, y[0])`, `(1, y[1])`, `(2, y[2])`, so the row index is `arange(3)`.
+```python
+x=t.tensor([[10.,20.,30.],[40.,50.,60.]])
+rows=t.tensor([1,0])
+cols=t.tensor([0,2])
+print(x[rows,cols])
+# Hidden checks
+assert x[rows,cols].tolist()==[40.,30.]
+```
+
+For "one entry per row" the row index is just `0, 1, 2, …`, which is `t.arange(b)`, and the column index is `ids`. So `x[t.arange(b), ids]` has shape `(b,)`.
+
+```python
+ids=t.tensor([2,0])
+print(x[t.arange(2),ids])
+# Hidden checks
+assert x[t.arange(2),ids].tolist()==[30.,40.]
+```
+
+The row index must be written out. `x[:, ids]` means something else: a slice on the row axis is CROSSED with the column requests, not paired, so every row is read at every requested column, shape `(b, b)`.
+
+```python
+print(x[:,ids])
+# Hidden checks
+assert x[:,ids].tolist()==[[30.,10.],[60.,40.]]
+```
+
+## Worked example: Picking each example's score for its true class
+
+The problem: a batch of three examples has logits for four classes, and `y` holds each example's true class. Find each example's true-class score, then use those scores: compare them with each row's best score, find the largest one, list them in reverse order, and count how often each class was requested.
+
+The idea that applies is paired indexing. Map the givens: `b = 3` rows, so the row index is `t.arange(3)`; the column index is `y`.
 
 ```python
 import torch as t
-logits=t.tensor([[1.,5.,2.,0.],[3.,1.,4.,1.],
+logits=t.tensor([[1.,5.,2.,0.],[3.,1.,4.,6.],
                  [0.,0.,2.,9.]])
 y=t.tensor([1,2,3])
 true_scores=logits[t.arange(3),y]
@@ -42,14 +71,54 @@ print(true_scores)
 assert true_scores.tolist()==[5.,4.,9.]
 ```
 
-Compare with the crossed form. `logits[:, y]` takes columns 1, 2 and 3 of every row: a `(3, 3)` matrix whose diagonal is the paired answer and whose off-diagonal entries are scores for other examples' classes.
+Each row's best score is a reduction along `dim=1`; `[0]` keeps the values. The gap to the best is a subtraction, and "is it the best?" is a comparison.
+
+```python
+best=logits.max(dim=1)[0]
+print(best)
+print(best-true_scores)
+print(true_scores==best)
+# Hidden checks
+assert best.tolist()==[5.,6.,9.]
+assert (best-true_scores).tolist()==[0.,2.,0.]
+assert (true_scores==best).tolist()==[True,False,True]
+```
+
+The largest true-class score over the whole batch: `.max()` with no axis gives one number.
+
+```python
+print(true_scores.max())
+# Hidden checks
+assert true_scores.max().item()==9.
+```
+
+Reverse order is another list of requests: positions `2, 1, 0`, which `t.arange(2,-1,-1)` writes out.
+
+```python
+print(true_scores[t.arange(2,-1,-1)])
+# Hidden checks
+assert true_scores[t.arange(2,-1,-1)].tolist()==[9.,4.,5.]
+```
+
+How often was each class requested? Compare `y` as a column with every class number as a row: a `(3, 4)` table of `True`/`False`, one row per request. Summing down `dim=0` counts each class.
+
+```python
+hits=y[:,None]==t.arange(4)
+print(hits.sum(dim=0))
+# Hidden checks
+assert hits.sum(dim=0).tolist()==[0,1,1,1]
+```
+
+For contrast, the crossed form `logits[:, y]` reads columns 1, 2 and 3 of every row, `(3, 3)`; only its diagonal is the paired answer.
 
 ```python
 crossed=logits[:,y]
-print(crossed.shape, crossed)
+print(crossed)
 # Hidden checks
 assert crossed.shape==(3,3) and crossed[1,1].item()==4.
 ```
+
+The true-class scores are `5, 4, 9`; examples 0 and 2 scored their true class highest, example 1 is `2` short of its best.
 
 ## Faded practice
 
@@ -139,9 +208,11 @@ print(picked.abs())
 assert picked.abs().tolist()==[[7.],[9.]]
 ```
 
-## Worked example
+## Worked example: Centring each row on its reported sensor
 
-Each row is a set of readings and `ids` names the sensor to report per row. We gather with a `(b, 1)` index built from `ids`, then use the `(b, 1)` shape directly to centre every row on its reported sensor.
+The problem: each row of `readings` is one set of sensor readings, and `ids` names the sensor to report for each row. Report those values as a flat vector, centre every row on its reported value, and compare each report with the first row's.
+
+The idea that applies is gather along `dim=1`. Map the givens: `b = 2` rows of `c = 3` readings; gather wants the index as a `(b, 1)` column, so `ids[:, None]`.
 
 ```python
 import torch as t
@@ -161,6 +232,25 @@ print(centred.abs())
 # Hidden checks
 assert centred.abs().tolist()==[[3.,7.,0.],[5.,0.,7.]]
 ```
+
+A flat `(b,)` report: `[:, 0]` takes column 0 of the `(b, 1)` result, the same as `squeeze(1)`.
+
+```python
+v=picked[:,0]
+print(v)
+# Hidden checks
+assert v.tolist()==[6.,5.]
+```
+
+How far is each report from the first row's? Subtract `v[0]` from every entry, then `abs`.
+
+```python
+print((v-v[0]).abs())
+# Hidden checks
+assert (v-v[0]).abs().tolist()==[0.,1.]
+```
+
+The reports are `6` and `5`; centred rows put a zero at each reported sensor; the second report is `1` away from the first.
 
 ## Faded practice
 
@@ -201,31 +291,31 @@ def solve(x,ids):
 ## Solo practice
 
 ### q1023
-Return requested value per row, shape (b,). x: float (b,c); ids: one valid column index per row (b,).
+Return the requested value of every row, shape (b,). x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1024
-Return the gap from each requested value to its row’s maximum, shape (b,). x: float (b,c); ids: one valid column index per row (b,).
+Return the gap from each requested value to its row’s maximum, shape (b,). x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1025
-Return whether the requested value is a row maximum, shape (b,); ties count as maxima. x: float (b,c); ids: one valid column index per row (b,).
+Return whether the requested value is a row maximum, shape (b,); ties count as maxima. x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1026
-Return requested entries with their row order reversed, shape (b,). x: float (b,c); ids: one valid column index per row (b,).
+Return the requested values in reverse row order (last row first), shape (b,). x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1027
-Return each row after subtracting its requested value, shape (b,c). x: float (b,c); ids: one valid column index per row (b,).
+Return each row after subtracting its requested value, shape (b,c). x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1028
-Return each requested column across all rows, preserving request order, shape (b,b). x: float (b,c); ids: one valid column index per row (b,).
+Return a (b,b) table whose column j is column ids[j] of x across all rows, in request order. x: float (b,c); ids: one valid column index per row (b,).
 
 ### q1077
-Return the largest requested value across examples, as a scalar tensor. x: float (b,c); ids: one valid column index per row (b,).
+Return the largest requested value over all rows, as a scalar tensor. x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ### q1078
-Return how often each column index was requested, shape (c,). x: float (b,c); ids: one valid column index per row (b,).
+Return how many times each column index 0..c-1 appears in ids, shape (c,). x: float (b,c); ids: one valid column index per row (b,).
 
 ### q1079
-Return the absolute difference between each requested value and the requested value of the first row, shape (b,). x: float (b,c); ids: one valid column index per row (b,).
+Return the absolute difference between each requested value and the requested value of the first row, shape (b,). x: float (b,c); ids: one valid column index per row (b,). The requested value of row i is x[i, ids[i]].
 
 ## Integrated practice
 

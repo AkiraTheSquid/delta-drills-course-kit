@@ -130,6 +130,14 @@
     "refusal.pick-layer": 600,
     "refusal.direction-ablation": 900,
     "refusal.activation-addition": 900,
-    "refusal.read-intervention-table": 900
+    "refusal.read-intervention-table": 900,
+    "monitor.next-token-logits": 600,
+    "monitor.forced-logprob": 600,
+    "monitor.forced-sequence": 600,
+    "monitor.reasoning-boundaries": 600,
+    "monitor.padded-batch": 900,
+    "monitor.prompt-score": 600,
+    "monitor.auroc": 900,
+    "monitor.baselines": 900
   }
 }

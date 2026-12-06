@@ -132,6 +132,11 @@ def build_segments(ordered, path):
                 "concept": content,
                 "watch_out": "",
                 "worked": "",
+                # `## Worked example: Building the flat pixel grid` — the
+                # subtitle names the MOVE the example performs (Math Academy
+                # titles theirs "Computing …", "Finding …"); the lesson screen
+                # shows it in place of the bare "Worked example" heading.
+                "worked_title": "",
                 "faded": "",
             }
             segments.append(current)
@@ -146,6 +151,8 @@ def build_segments(ordered, path):
             if current[key]:
                 raise ValueError(f"{path}: duplicate '## {title}' in one segment")
             current[key] = content
+            if key == "worked":
+                current["worked_title"] = subtitle
         else:
             if title in tail:
                 raise ValueError(f"{path}: duplicate '## {title}'")
@@ -248,11 +255,10 @@ def attach_example_run(faded_starter, question_starter, fn_name="solve"):
     output."
 
     Grafted at COMPILE time rather than served at runtime because the same
-    starter reaches the learner by three routes that do not share code — the
-    backend's `faded` rung (prioritization.ladder_starter), the published Colab
-    notebook (generate_colab_notebooks.problem_cells), and the client-side
-    single-KC ladder (practice/kc-practice.js). One of them fixed is two of
-    them still broken.
+    starter reaches the learner by two routes that do not share code — the
+    backend's `faded` rung (prioritization.ladder_starter) and the client-side
+    single-KC ladder (practice/kc-practice.js). One of them fixed is the other
+    still broken.
 
     Left alone when the authored starter already calls the function at the top
     level: the author wrote their own demo and it is the better one.

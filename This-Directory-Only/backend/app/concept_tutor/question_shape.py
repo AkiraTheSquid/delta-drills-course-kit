@@ -1,7 +1,7 @@
 """A free question must set the scene before it asks (2026-10-25).
 
 A free question is the probe a learner meets COLD, before any lesson: the
-diagnostic asks it first. ai-cells-cancer shipped 68 of them as bare one-liners
+diagnostic asks it first. private_course shipped 68 of them as bare one-liners
 ("注意力汇聚是怎样把多个输入合成一个输出的？", i.e. "how does attention pooling
 combine inputs?") and Seth could not tell what was being asked. So a
 contributor course's free prompt needs a lead-in: at least one sentence of

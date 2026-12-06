@@ -4,8 +4,6 @@ Run with the backend venv. References, stubs, constants, type mistakes and
 concept-specific near misses all go through the production grading harness.
 """
 import ast
-import contextlib
-import io
 import json
 from pathlib import Path
 import sys
@@ -16,7 +14,6 @@ sys.path.insert(0, str(ROOT / 'Local_Deployed_Shared' / 'pipeline'))
 from audit_question_bank import load_code_runner
 from content_safety import leak_findings
 from audit_solution_prereqs import find
-from colab_cells import grader_source
 from validate_lessons import grade_against_bank
 
 
@@ -95,12 +92,6 @@ class AggregationDrillsTests(unittest.TestCase):
             solution = 'def solve(x):\n    ' + body
             self.assertEqual(self.passes(solution, cases), wanted)
             self.assertEqual(not grade_against_bank(solution, {'exercise': {'test_cases': cases}}), wanted)
-            ns = {}
-            exec(grader_source(), ns)
-            ns['_DD_TESTS'] = {'1': {'fn': 'solve', 'cases': cases}}
-            exec(solution, ns)
-            with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(eval('dd_check(1, verbose=False)', ns), wanted)
             ns = {}
             exec(solution, ns)
             exec(harness, ns)

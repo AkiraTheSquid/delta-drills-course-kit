@@ -17,9 +17,8 @@ concept:
 `require_method` is ANY-of: the answer must call one of those tensor methods.
 
 `apply(qid, test_cases, function_name)` appends a check to every case's
-`assert_code`, the hook all four graders already run after the submitted call
-(backend `code_runner`, the browser's `test-check.js`, `colab_grader.py`,
-`validate_lessons.py`). So the rule needs no grader change, and it reaches the
+`assert_code`, the hook all three graders already run after the submitted call
+(backend `code_runner`, the browser's `test-check.js`, `validate_lessons.py`). So the rule needs no grader change, and it reaches the
 learner as the failing case's message.
 
 The check is STATIC: it reads the names the submitted function's bytecode

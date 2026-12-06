@@ -62,7 +62,7 @@ MAX_CODE_COLS = 54
 DISPLAYED_FENCES = ("python", "python no-run", "python worked")
 
 # Never rendered: it runs with the cell and is stripped before display by
-# practice/notebook-cells.js, lessons/viewer.html and scripts/colab_cells.py.
+# practice/notebook-cells.js and lessons/viewer.html.
 # Its `assert _delta_output == '...'` lines are a transcript of what the cell
 # printed and cannot be re-wrapped without changing what is asserted.
 CHECK_MARKER = "\n# Hidden checks\n"

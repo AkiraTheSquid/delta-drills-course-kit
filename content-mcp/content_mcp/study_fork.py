@@ -78,6 +78,10 @@ def fork(source: str, new: str, title: str | None = None, live: bool = False,
     course["title"] = (title or f"{course.get('title', source)} (fork)").strip()
     course.pop("private_to", None)   # the original's audience is not the fork's
     course.pop("default_on", None)
+    # Code written by someone else: study_check would RUN it on this computer.
+    # It stays unrun until the new owner has read it (study_code_trust).
+    if any(isinstance(p, dict) and p.get("kind") == "code" for q in spec.get("questions", []) for p in q.get("parts") or []):
+        spec["code_from_fork"] = source
 
     try:
         for top in ("sources", "images"):
@@ -102,6 +106,9 @@ def fork(source: str, new: str, title: str | None = None, live: bool = False,
         **({"verbatim_only_sources": no_derivs,
             "license_note": "These sources are No-Derivatives: keep their passages verbatim; change "
                             "questions and your own text freely."} if no_derivs else {}),
+        **({"code_parts": "This course has code parts written by someone else. study_check RUNS code parts on "
+                          "this computer, so it refuses until you have read them (study_read) and called "
+                          "study_code_trust."} if spec.get("code_from_fork") else {}),
         "next_steps": ["Edit it with the study_* tools (it is yours; the original is untouched).",
                        f"study_check course={new} until ok.",
                        f"study_publish course={new} to put your version live."],

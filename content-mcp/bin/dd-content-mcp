@@ -10,5 +10,43 @@ PY="$REPO/This-Directory-Only/backend/.venv/bin/python3"
 [ -x "$PY" ] || PY="$REPO/.venv/bin/python3"   # the public course kit's venv
 [ -x "$PY" ] || PY="$(command -v python3)"
 
+# The public course kit updates itself on every start (2026-12-06): a stale
+# clone kept sending publishes to a server that had moved. Only in the kit
+# (.course-kit marker), only a fast-forward, never over the contributor's own
+# edits to kit files, never longer than 20 s, and never on stdout. Opt out:
+# DELTA_DRILLS_AUTO_UPDATE=off or the file .content-mcp/no-auto-update.
+# `timeout` is GNU coreutils: macOS has none (gtimeout with Homebrew). Without
+# either, git's own stall limit bounds the pull instead.
+_t() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null; then timeout "$secs" "$@"
+  elif command -v gtimeout >/dev/null; then gtimeout "$secs" "$@"
+  else "$@"; fi
+}
+if [ -f "$REPO/.course-kit" ] && [ -d "$REPO/.git" ] \
+   && [ "${DELTA_DRILLS_AUTO_UPDATE:-on}" != "off" ] && [ ! -f "$REPO/.content-mcp/no-auto-update" ]; then
+  {
+    if git -C "$REPO" diff --quiet HEAD 2>/dev/null; then
+      before="$(git -C "$REPO" rev-parse HEAD)"
+      if GIT_TERMINAL_PROMPT=0 _t 20 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
+           -C "$REPO" pull -q --ff-only 2>&1; then
+        after="$(git -C "$REPO" rev-parse HEAD)"
+        if [ "$before" != "$after" ]; then
+          echo "dd-content-mcp: course kit updated ${before:0:7} -> ${after:0:7}"
+          if ! git -C "$REPO" diff --quiet "$before" "$after" -- requirements.txt \
+             && [ -x "$REPO/.venv/bin/pip" ]; then
+            _t 300 "$REPO/.venv/bin/pip" install -q -r "$REPO/requirements.txt" 2>&1 \
+              || echo "dd-content-mcp: requirements changed; run .venv/bin/pip install -r requirements.txt"
+          fi
+        fi
+      else
+        echo "dd-content-mcp: could not update the course kit (offline?); starting the copy you have"
+      fi
+    else
+      echo "dd-content-mcp: kit files have local edits, so no auto-update; run git pull yourself"
+    fi
+  } >&2 || true
+fi
+
 exec env PYTHONPATH="$PKG_ROOT${PYTHONPATH:+:$PYTHONPATH}" \
   "$PY" -m content_mcp.server

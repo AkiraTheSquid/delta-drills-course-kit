@@ -2319,3 +2319,93 @@
 {"question_id": 50153, "atoms": [{"atom_id": "rd-read-intervention", "confidence": 1.0}]}
 {"question_id": 50154, "atoms": [{"atom_id": "rd-read-intervention", "confidence": 1.0}]}
 {"question_id": 50155, "atoms": [{"atom_id": "rd-read-intervention", "confidence": 1.0}]}
+{"question_id": 1813, "atoms": [{"atom_id": "vector-normalize-keepdim", "confidence": 1.0}]}
+{"question_id": 1814, "atoms": [{"atom_id": "vector-normalize-keepdim", "confidence": 1.0}]}
+{"question_id": 1815, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1816, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1817, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}, {"atom_id": "index-by-tensor", "confidence": 0.5}]}
+{"question_id": 1818, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}, {"atom_id": "index-by-tensor", "confidence": 0.5}]}
+{"question_id": 1819, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1820, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1821, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1822, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1823, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}, {"atom_id": "index-by-tensor", "confidence": 0.5}]}
+{"question_id": 1824, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}]}
+{"question_id": 1825, "atoms": [{"atom_id": "lm-next-token-row", "confidence": 1.0}, {"atom_id": "index-by-tensor", "confidence": 0.5}]}
+{"question_id": 1826, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}]}
+{"question_id": 1827, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1828, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}]}
+{"question_id": 1829, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}]}
+{"question_id": 1830, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}]}
+{"question_id": 1831, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1832, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1833, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1834, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "lm-next-token-row", "confidence": 0.5}]}
+{"question_id": 1835, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "lm-next-token-row", "confidence": 0.5}]}
+{"question_id": 1836, "atoms": [{"atom_id": "lm-forced-logprob", "confidence": 1.0}, {"atom_id": "lm-next-token-row", "confidence": 0.5}]}
+{"question_id": 1837, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1838, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1839, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}, {"atom_id": "lm-next-token-row", "confidence": 0.5}]}
+{"question_id": 1840, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1841, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1842, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1843, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1844, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1845, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1846, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}, {"atom_id": "lm-next-token-row", "confidence": 0.5}]}
+{"question_id": 1847, "atoms": [{"atom_id": "lm-forced-sequence", "confidence": 1.0}]}
+{"question_id": 1848, "atoms": [{"atom_id": "lm-reasoning-cut", "confidence": 1.0}]}
+{"question_id": 1849, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}]}
+{"question_id": 1850, "atoms": [{"atom_id": "lm-reasoning-cut", "confidence": 1.0}]}
+{"question_id": 1851, "atoms": [{"atom_id": "lm-reasoning-cut", "confidence": 1.0}]}
+{"question_id": 1852, "atoms": [{"atom_id": "lm-reasoning-cut", "confidence": 1.0}]}
+{"question_id": 1853, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}]}
+{"question_id": 1854, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}]}
+{"question_id": 1855, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}]}
+{"question_id": 1856, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}, {"atom_id": "lm-reasoning-cut", "confidence": 0.5}]}
+{"question_id": 1857, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}, {"atom_id": "lm-reasoning-cut", "confidence": 0.5}]}
+{"question_id": 1858, "atoms": [{"atom_id": "lm-sentence-boundaries", "confidence": 1.0}, {"atom_id": "lm-reasoning-cut", "confidence": 0.5}]}
+{"question_id": 1859, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1860, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1861, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1862, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1863, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1864, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}, {"atom_id": "lm-forced-logprob", "confidence": 0.5}]}
+{"question_id": 1865, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}, {"atom_id": "lm-forced-sequence", "confidence": 0.5}]}
+{"question_id": 1866, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}]}
+{"question_id": 1867, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}, {"atom_id": "lm-forced-logprob", "confidence": 0.5}]}
+{"question_id": 1868, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}, {"atom_id": "lm-forced-sequence", "confidence": 0.5}]}
+{"question_id": 1869, "atoms": [{"atom_id": "lm-padded-batch", "confidence": 1.0}, {"atom_id": "lm-forced-logprob", "confidence": 0.5}]}
+{"question_id": 1870, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1871, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1872, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1873, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1874, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}]}
+{"question_id": 1875, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1876, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1877, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1878, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1879, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}, {"atom_id": "einops-reduce", "confidence": 0.5}]}
+{"question_id": 1880, "atoms": [{"atom_id": "lm-prompt-score", "confidence": 1.0}]}
+{"question_id": 1881, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}]}
+{"question_id": 1882, "atoms": [{"atom_id": "lm-bootstrap-ci", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1883, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}]}
+{"question_id": 1884, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}]}
+{"question_id": 1885, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}]}
+{"question_id": 1886, "atoms": [{"atom_id": "lm-bootstrap-ci", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1887, "atoms": [{"atom_id": "lm-bootstrap-ci", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1888, "atoms": [{"atom_id": "lm-bootstrap-ci", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1889, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}, {"atom_id": "lm-prompt-score", "confidence": 0.5}]}
+{"question_id": 1890, "atoms": [{"atom_id": "lm-bootstrap-ci", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1891, "atoms": [{"atom_id": "lm-auroc", "confidence": 1.0}]}
+{"question_id": 1892, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}]}
+{"question_id": 1893, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}]}
+{"question_id": 1894, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}]}
+{"question_id": 1895, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1896, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}]}
+{"question_id": 1897, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}]}
+{"question_id": 1898, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}]}
+{"question_id": 1899, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1900, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1901, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id": 1902, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}

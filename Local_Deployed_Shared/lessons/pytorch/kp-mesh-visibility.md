@@ -13,40 +13,143 @@ integrated: [1166, 1167, 1168, 1718, 1719, 1720, 1721, 50102]
 
 ## Concept: Visibility chooses the nearest of many hits
 
-A ray through a mesh can intersect several triangles, and the one you *see* is the nearest: the valid, forward hit with the smallest travel `s`. So the batched pipeline keeps one `s` per ray–triangle pair, shape `(nr, nt)`, alongside the pair's hit verdict, and then reduces over the triangle axis with a minimum. To stop misses from winning, replace their `s` with infinity first — `t.where(hit, s, inf)` — so the minimum over a row is either the nearest real depth or `inf`, which means the ray saw only background.
+A ray through a mesh can cross several triangles; the one you SEE is the nearest: the valid, forward hit with the smallest travel `s`. The batched pipeline keeps one `s` and one verdict per ray-triangle pair, shape `(nr, nt)`, and reduces over the triangle axis last.
 
-The reason infinity is the right filler is that it is neutral for `min`, as `-inf` was for `max` in pooling: no finite depth loses to it, and a row with no hits reports `inf` rather than a spurious `0` or a stale value from a singular solve. The reason to be careful with `argmin` is that it always returns an index, even when every entry is `inf`; asking *which* triangle is visible therefore needs an explicit background check on the minimum value before trusting the index.
+Misses must not win the minimum. Replace their `s` with infinity first, `t.where(hit, s, inf)`: no finite depth loses to `inf`, and a row with no hits reports `inf`, meaning background.
 
 ```python
 import torch as t
+inf=float("inf")
 s=t.tensor([[5.,2.,1.],[3.,4.,2.]])
 hit=t.tensor([[True,True,False],[False,False,False]])
-depth=t.where(hit,s,t.tensor(float("inf")))
+depth=t.where(hit,s,inf)
+print(depth)
 print(depth.min(dim=1)[0])
 # Hidden checks
-assert depth.min(dim=1)[0].tolist()==[2.,float("inf")]
+assert depth.min(dim=1)[0].tolist()==[2.,inf]
 ```
 
-## Worked example
+Ray `0`'s `s = 1` belongs to a miss and is ignored. The `s ≥ 0` test matters as much as the triangle test: drop it and a surface BEHIND the camera, with negative `s`, beats every real one.
 
-We find the visible triangle per ray from a depth table in which the second ray hits nothing. `min(dim=1)` returns both the value and the index; the index is meaningless where the value is infinite.
+```python
+s2=t.tensor([[2.,-3.,5.]])
+ok=t.tensor([[True,True,True]])
+print(t.where(ok,s2,inf).min(dim=1)[0])
+# Hidden checks
+assert t.where(ok,s2,inf).min(dim=1)[0].item()==-3.
+```
+
+`min(dim=1)` returns the values and their positions. A position is returned even for an all-`inf` row, so "which triangle" needs a background check: `t.where(value < inf, index, -1)`.
+
+```python
+value,index=depth.min(dim=1)
+print(value, index)
+print(t.where(value<inf,index,-1))
+# Hidden checks
+assert t.where(value<inf,index,-1).tolist()==[1,-1]
+```
+
+The FARTHEST hit uses the opposite filler: `-1` cannot win a maximum against any `s ≥ 0`, and stays as the answer for a miss.
+
+```python
+print(t.where(hit,s,-1.).max(dim=1)[0])
+# Hidden checks
+assert t.where(hit,s,-1.).max(dim=1)[0].tolist()==[5.,-1.]
+```
+
+An average over the rays that see something is a mask on the nearest depths. If no ray sees anything the mask is empty and the mean is `nan`, so `t.where(seen.any(), …, 0.)` supplies the fallback.
+
+```python
+seen=value<inf
+print(t.where(seen.any(),value[seen].mean(),0.))
+# Hidden checks
+assert t.where(seen.any(),value[seen].mean(),0.).item()==2.
+```
+
+## Worked example: Finding the triangle each ray sees
+
+The problem: two triangles, `T0` in the plane `z = 2` with corners `(0, 0)`, `(4, 0)`, `(0, 4)`, and `T1` in the plane `z = 4` with corners `(0, 0)`, `(8, 0)`, `(0, 8)`. Three rays: from `(1, 1, 0)` along `(0, 0, 1)`; from `(4, 4, 0)` along `(0, 0, 2)`; from `(1, 1, 0)` along `(0, 0, -1)`. Find the hit table and its counts, then the nearest depth, the visible triangle, the farthest hit, and the mean nearest depth over rays that see something.
+
+The idea: the triangle system with a ray axis and a triangle axis, judge every pair, reduce last. Map the givens: `nr = 3`, `nt = 2`, every table is `(3, 2)`; the matrices are `(3, 2, 3, 3)`.
 
 ```python
 import torch as t
-d=t.tensor([[7.,3.],[float("inf"),float("inf")]])
-value,index=d.min(dim=1)
-print(value, index)
+r=t.tensor([[[1.,1.,0.],[0.,0.,1.]],
+            [[4.,4.,0.],[0.,0.,2.]],
+            [[1.,1.,0.],[0.,0.,-1.]]])
+tr=t.tensor([[[0.,0.,2.],[4.,0.,2.],[0.,4.,2.]],
+             [[0.,0.,4.],[8.,0.,4.],[0.,8.,4.]]])
+o=r[:,None,0,:]
+d=r[:,None,1,:]
+a=tr[None,:,0,:]
+b=tr[None,:,1,:]
+c=tr[None,:,2,:]
+m=t.stack((-d+t.zeros_like(a),b-a+t.zeros_like(o),
+           c-a+t.zeros_like(o)),dim=-1)
+print(m.shape)
 # Hidden checks
-assert value.tolist()==[3.,float("inf")] and index[0].item()==1
+assert m.shape==(3,2,3,3)
 ```
 
-`where` turns the background row's index into a sentinel `-1`, so a consumer can tell "triangle 0" from "nothing". Without it the second ray would claim to see triangle `0`.
+Safe solve, then the three tables `s`, `u`, `v`.
 
 ```python
-print(t.where(value<float("inf"),index,-1))
+valid=t.linalg.det(m).abs()>=1e-8
+safe=t.where(valid[...,None,None],m,t.eye(3))
+suv=t.linalg.solve(safe,(o-a)[...,None])[...,0]
+s,u,v=suv[...,0],suv[...,1],suv[...,2]
+print(s)
 # Hidden checks
-assert t.where(value<float("inf"),index,-1).tolist()==[1,-1]
+assert s.tolist()==[[2.,4.],[1.,2.],[-2.,-4.]]
 ```
+
+The hit table. Ray `1` passes outside `T0` (`u = v = 1`) and lands on `T1`'s long edge; ray `2` points away from both.
+
+```python
+hit=valid&(s>=0)&(u>=0)&(v>=0)&(u+v<=1)
+print(hit)
+# Hidden checks
+assert hit.tolist()==[[True,True],[False,True],[False,False]]
+```
+
+Counts from the hit table: hits per ray, more than one, the background rays, the fraction of rays that see something, the triangle crossed by the most rays, and the hits strictly inside an edge (ray `1`'s edge hit is excluded).
+
+```python
+print(hit.sum(dim=1), hit.sum(dim=1)>1)
+print(t.arange(3)[~hit.any(dim=1)])
+print(hit.any(dim=1).to(t.float32).mean())
+print(hit.sum(dim=0).argmax())
+print((hit&(u>0)&(v>0)&(u+v<1)).sum())
+# Hidden checks
+assert hit.sum(dim=1).tolist()==[2,1,0]
+assert hit.sum(dim=0).argmax().item()==1
+assert (hit&(u>0)&(v>0)&(u+v<1)).sum().item()==2
+```
+
+Depth with `inf` for misses, then the nearest value and the visible triangle.
+
+```python
+inf=float("inf")
+depth=t.where(hit,s,inf)
+value,index=depth.min(dim=1)
+print(value)
+print(t.where(value<inf,index,-1))
+# Hidden checks
+assert value.tolist()==[2.,2.,inf]
+assert t.where(value<inf,index,-1).tolist()==[0,1,-1]
+```
+
+The farthest hit per ray, and the mean nearest depth over the two rays that see a surface.
+
+```python
+print(t.where(hit,s,-1.).max(dim=1)[0])
+seen=value<inf
+print(t.where(seen.any(),value[seen].mean(),0.))
+# Hidden checks
+assert t.where(hit,s,-1.).max(dim=1)[0].tolist()==[4.,2.,-1.]
+```
+
+Ray `0` sees `T0` at `s = 2`, ray `1` sees `T1` at `s = 2`, ray `2` sees background. Had the `s ≥ 0` test been dropped, ray `2` would report a "nearest" surface at `s = -4`.
 
 ## Faded practice
 
@@ -109,19 +212,44 @@ def solve(r,tr):
 
 ## Concept: Depth and physical distance are different
 
-The travel parameter `s` in `O + s·D` counts *direction-lengths*, not metres: the Euclidean distance from the origin to the hit point is `s` times the length of `D`. The two coincide only when `D` is a unit vector. Under the camera convention where every direction has `Dx = 1`, `s` equals the travel along `x` — a useful depth for an image, but not a distance. Comparing `s` across rays with different `|D|` compares different units.
+Once a ray has its nearest `s`, two questions follow: WHERE is the hit, and HOW FAR away is it? Both come from `O + s·D`, and the second has a trap.
 
-The reason to keep the distinction is what each quantity is for. Within one ray, `s` orders hits correctly whatever `|D|` is, so the nearest-hit reduction is safe. Across rays, or for lighting, shadows and fog, physical distance is needed, and that is `s * D.norm()`. Once the visible triangle is chosen, the hit point itself is `O + s·D`, and any attribute stored at the vertices can be interpolated with the barycentric weights from the same solve. Keep the ray and triangle axes distinct until the visibility decision is made; only then is there one `s` per ray to turn into a point.
+The hit point is the ray formula evaluated at that `s`: start at `O`, walk `s` copies of `D`.
 
 ```python
 import torch as t
-d=t.tensor([1.,2.,2.]); s=t.tensor(4.)
-print(s*d.norm())
+o=t.tensor([0.,0.,0.])
+d=t.tensor([1.,2.,2.])
+s=t.tensor(4.)
+print(o+s*d)
 # Hidden checks
-assert float(s*d.norm())==12.
+assert (o+s*d).tolist()==[4.,8.,8.]
 ```
 
-## Worked example
+The trap: `s` counts DIRECTION-LENGTHS, not distance. Each step of `s` moves `|D|` units, so the distance from `O` to the hit is `s · |D|`. Here `|D| = 3`, so `s = 4` is `12` units away, not `4`.
+
+```python
+print(d.norm())
+print(s*d.norm(), (s*d).norm())
+# Hidden checks
+assert float(d.norm())==3. and float(s*d.norm())==12.
+```
+
+`s` and distance agree only when `|D| = 1`. Camera rays with `Dx = 1` are NOT unit vectors once they tilt, so `s` there is depth along `x`, not distance.
+
+Why the nearest-hit choice is still safe: within ONE ray every candidate shares the same `|D|`, so ordering by `s` and ordering by distance agree. ACROSS rays they can disagree: two rays both at `s = 2` with `|D| = 1` and `|D| = 2` are `2` and `4` units away.
+
+```python
+s=t.tensor([2.,2.])
+dirs=t.tensor([[0.,0.,1.],[0.,0.,2.]])
+print(s*dirs.norm(dim=1))
+# Hidden checks
+assert (s*dirs.norm(dim=1)).tolist()==[2.,4.]
+```
+
+So: choose the visible triangle with `s`, per ray; convert to a point or a distance only after that choice, when there is one `s` per ray.
+
+## Worked example: Converting a hit's travel parameter to a point and a distance
 
 We recover the hit point and the physical distance for a ray whose direction is not a unit vector. `|D| = 3`, so the distance is three times the travel parameter.
 
@@ -140,6 +268,17 @@ The distance from the origin to that point, computed directly, agrees with `s * 
 print((point-o).norm(), s*d.norm())
 # Hidden checks
 assert float((point-o).norm())==12. and float(s*d.norm())==12.
+```
+
+Across rays the units differ. In the last example rays `0` and `1` both saw a surface at `s = 2`, but their directions have lengths `1` and `2`: the physical distances are `2` and `4`. Each ray's own `s` times its own `|D|`.
+
+```python
+s=t.tensor([2.,2.])
+dirs=t.tensor([[0.,0.,1.],[0.,0.,2.]])
+print(dirs.norm(dim=1))
+print(s*dirs.norm(dim=1))
+# Hidden checks
+assert (s*dirs.norm(dim=1)).tolist()==[2.,4.]
 ```
 
 ## Faded practice

@@ -10,6 +10,10 @@ Every op declares:
            No password: anyone with this checkout can edit it (removed 2026-10-26).
            Going LIVE is gated server-side by the publish key (study_publish).
   params — JSON Schema properties; the CLI derives its flags from the same dict.
+
+After a write op (or study_check) returns or raises, `activity.send` posts the
+call to the server for Seth's monitoring, in the background (activity.py:
+on by default in the course kit, opt-out there, off in the private repo).
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from typing import Any, Callable
 
 from . import problems as mc
 from . import atoms as atoms_mod
-from . import backup, courses, drills, graph, images, lessons, paths, pipeline
+from . import activity, backup, courses, drills, graph, images, lessons, paths, pipeline
 
 
 @dataclass
@@ -74,7 +78,14 @@ def call(name: str, arguments: dict | None = None) -> Any:
     missing = [key for key in spec.required if key not in args]
     if missing:
         raise ValueError(f"{name}: missing required argument(s): {', '.join(missing)}")
-    payload = spec.handler(**args)
+    try:
+        payload = spec.handler(**args)
+    except Exception as err:
+        if activity.wanted(name, spec.writes):
+            activity.send(name, args, error=f"{type(err).__name__}: {err}")
+        raise
+    if activity.wanted(name, spec.writes):
+        activity.send(name, args, payload)
     if isinstance(payload, dict):
         result.update(payload)
         return result

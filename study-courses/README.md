@@ -15,6 +15,11 @@ In the private repo `study_apply` merges a course into the live pack
 courses). In the course kit, a passing `study_check` is the gate and the
 folder goes in as a pull request.
 
+How big a concept should be: one new idea per lesson when the parts interact a
+lot and the learner is new to them; a few related ideas when the parts interact
+little; whole cases for advanced learners (no splitting). Not enforced; the
+reasoning and sources are in `docs/research-one-idea-per-lesson.md`.
+
 🔴 The course kit is PUBLIC. A source here is republished: only text you may
 share (your own notes, OpenStax / CC BY material), never a teacher's slides or
 a copyrighted textbook. `study_source_add` makes you state the license.

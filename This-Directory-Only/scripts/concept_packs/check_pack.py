@@ -26,11 +26,7 @@ flag is a person's sign-off.
 
 from __future__ import annotations
 
-import hashlib
-import os
-import subprocess
 import sys
-from functools import lru_cache
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -41,46 +37,8 @@ from app.concept_tutor.pack import PACKS_DIR, load, problems  # noqa: E402
 from app.concept_tutor.verbatim import MAX_WORDS, contains, norm, text_of  # noqa: E402,F401
 from app.concept_tutor.verbatim import near as _near  # noqa: E402
 
-PDF_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "delta-drills" / "pdftotext"
-
-
-def norm_source(path: str) -> str:
-    """norm(source_text(path)), once per source (a pack quotes each many times)."""
-    return _norm_source(path)
-
-
-@lru_cache(maxsize=None)
-def _norm_source(path: str) -> str:
-    return norm(source_text(path))
-
-
-@lru_cache(maxsize=None)
-def source_text(path: str) -> str:
-    f = REPO / path
-    if not f.exists():
-        raise FileNotFoundError(f"source file missing: {path}")
-    if f.suffix.lower() == ".pdf":
-        # pdftotext is ~0.15 s a PDF and the pack cites 40+; the text is cached
-        # on disk by (path, size, mtime) so `mod watch` fits its 10 s budget.
-        st = f.stat()
-        key = hashlib.sha256(f"{f.resolve()}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()
-        cached = PDF_CACHE / f"{key}.txt"
-        if cached.exists():
-            return cached.read_text(encoding="utf-8")
-        out = subprocess.run(["pdftotext", "-enc", "UTF-8", str(f), "-"], capture_output=True, text=True)
-        if out.returncode != 0:
-            raise RuntimeError(f"pdftotext failed on {path}: {out.stderr.strip()}")
-        if len(out.stdout.split()) < 50:
-            raise RuntimeError(f"{path} has no text layer (scanned?) — it cannot back a verbatim passage")
-        try:
-            PDF_CACHE.mkdir(parents=True, exist_ok=True)
-            tmp = cached.with_suffix(".tmp")
-            tmp.write_text(out.stdout, encoding="utf-8")
-            tmp.replace(cached)
-        except OSError:
-            pass  # an unwritable cache only costs speed
-        return out.stdout
-    return text_of(f.read_text(encoding="utf-8", errors="replace"), f.suffix)
+# Re-export the established authoring API; both gates use one extractor.
+from pack_sources import PDF_CACHE, norm_source, source_text  # noqa: E402,F401
 
 
 def check(pack_id: str) -> list[str]:
@@ -109,6 +67,13 @@ def check_loaded(pack_id: str):
             bad.append(f"passage {x.id} is NOT verbatim in {s.path}: {_near(x.text, src)}")
     used = {pid for c in pack.concepts for pid in c.passages}
     bad += [f"passage {x.id} is used by no concept" for x in pack.passages if x.id not in used]
+    # New courses must supply their extraction decisions AND current Jev
+    # evidence. Offline replay only: watch/build gates never spend tokens.
+    from course_recipe_gate import gate_errors
+    bad += gate_errors(pack, PACKS_DIR / pack_id)
+    # Courses with a terms sidecar: no term before the concept that teaches it
+    import term_prereqs
+    bad += term_prereqs.gate_errors(pack, PACKS_DIR / pack_id)
     return bad, pack
 
 

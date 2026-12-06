@@ -7,15 +7,15 @@ supporting: ['python.defining-functions', 'python.dots-and-imports', 'torch.elem
 previews: []
 faded: [1169, 1170, 1172, 1171]
 guided: []
-independent: [1173, 1174, 1175, 1176, 1177, 1178, 1179, 1180, 1181]
+independent: [1173, 1174, 1175, 1176, 1179, 1181, 1178, 1180, 1177]
 integrated: [1182, 1183, 1184]
 ---
 
 ## Concept: A module is a callable computation
 
-PyTorch packages a computation as a class that inherits from `t.nn.Module`. You define one method, `forward(self, x)`, saying how an input becomes an output, and then you call the instance itself — `m(x)` — rather than `m.forward(x)`. The general shape is: `class Name(t.nn.Module):`, then `def forward(self, x):` indented inside it, then `return` the result. `self` is the instance the method was called on; every method of a class receives it first.
+PyTorch packages a computation as a class that inherits from `t.nn.Module`. You write one method, `forward(self, x)`, that says how an input becomes an output.
 
-The reason to call `m(x)` and not `forward` directly is that the call goes through `Module.__call__`, which runs framework hooks around `forward` (checks, tracing, later on device placement). Calling `forward` skips all of that, so it works today and breaks the day a hook matters. The reason to make even a stateless operation a module is uniformity: a network is a tree of modules, and a tree whose leaves are all the same kind of thing can be printed, moved and saved with one call.
+The shape is always the same: `class Name(t.nn.Module):`, then `def forward(self, x):` indented inside it, then `return` the result. `self` is the instance the method was called on; every method receives it first.
 
 ```python
 import torch as t
@@ -28,30 +28,57 @@ print(m(t.tensor([-3.,2.])))
 assert m(t.tensor([-3.,2.])).tolist()==[0.,2.]
 ```
 
-This is ReLU: positive entries pass through, negative entries become zero. It has no state, which makes it the smallest possible module.
+`Positive()` builds an instance; `m(x)` calls it. Call the instance, not `m.forward(x)`: the call goes through `Module.__call__`, which runs framework hooks around `forward`. Calling `forward` directly skips them, so it works until the day a hook matters.
 
-## Worked example
+```python
+x=t.tensor([-1.,5.])
+print(m(x), m.forward(x))
+# Hidden checks
+assert t.equal(m(x),m.forward(x))
+```
 
-We build a module that halves its input. It needs no `__init__`, because nothing is stored: `forward` is the whole definition. Predict the output before running.
+Even a stateless step is worth making a module: a network is a tree of modules, and a tree whose leaves are all modules can be printed, moved and saved with one call. A module with no state has no parameters.
+
+```python
+print(list(m.parameters()))
+# Hidden checks
+assert list(m.parameters())==[]
+```
+
+## Worked example: Building a stateless module that clips into a range
+
+The problem: build a module that clips every entry of any tensor into `[-1, 1]`, run it on a vector and on a matrix, and confirm it has no parameters.
+
+The idea: a class with only `forward`; `clamp` with both bounds does the clipping. Map the givens: no state, so no `__init__`.
 
 ```python
 import torch as t
-class Half(t.nn.Module):
+class Clip(t.nn.Module):
     def forward(self,x):
-        return x/2
-m=Half()
-print(m(t.tensor([3.,-1.])))
+        return x.clamp(min=-1,max=1)
+m=Clip()
+print(m(t.tensor([-3.,.5,2.])))
 # Hidden checks
-assert m(t.tensor([3.,-1.])).tolist()==[1.5,-0.5]
+assert m(t.tensor([-3.,.5,2.])).tolist()==[-1.,.5,1.]
 ```
 
-The same instance works on any shape, because `forward` only used elementwise arithmetic. Constructing a second instance gives an independent object of the same class; with no state, the two are indistinguishable.
+`forward` uses only elementwise operations, so any shape works.
 
 ```python
-print(Half()(t.tensor([[8.,0.]])))
+print(m(t.tensor([[4.,-.25],[0.,-9.]])))
 # Hidden checks
-assert Half()(t.tensor([[8.,0.]])).tolist()==[[4.,0.]]
+assert m(t.tensor([[4.,-.25],[0.,-9.]])).tolist()==[[1.,-.25],[0.,-1.]]
 ```
+
+Nothing is stored, so there is nothing to train.
+
+```python
+print(list(m.parameters()))
+# Hidden checks
+assert list(m.parameters())==[]
+```
+
+The module maps `[-3, 0.5, 2]` to `[-1, 0.5, 1]` and owns no parameters.
 
 ## Faded practice
 
@@ -77,50 +104,167 @@ def solve():
 
 ## Concept: Parameters are the state an optimizer learns
 
-State that training should change is stored as a `t.nn.Parameter`, assigned to an attribute of `self` inside `__init__`. The procedure has three fixed lines: `def __init__(self):`, then `super().__init__()` as the first statement, then `self.weight = t.nn.Parameter(tensor)`. `forward` reads `self.weight` like any attribute.
-
-`super().__init__()` runs the parent class's constructor — `Module`'s — which creates the bookkeeping that registration relies on. It must come first because the very next line, assigning a `Parameter` to `self`, is intercepted by that bookkeeping: `Module` notices a `Parameter` being attached and records it, so `m.parameters()` can later hand every trainable tensor to an optimizer. Assign before calling `super().__init__()` and there is nothing to record into; the assignment raises. A plain tensor attribute is NOT recorded — it is state the module has but the optimizer cannot see. Wrapping in `Parameter` is what makes the difference, and it also sets `requires_grad=True`, so gradients flow to it.
+State that training should change is a `t.nn.Parameter`, assigned to an attribute of `self` inside `__init__`. Three fixed lines: `def __init__(self):`, then `super().__init__()` FIRST, then `self.weight = t.nn.Parameter(tensor)`. `forward` reads `self.weight` like any attribute.
 
 ```python
 import torch as t
 class Scale(t.nn.Module):
-    def __init__(self):
+    def __init__(self,w):
         super().__init__()
-        self.weight=t.nn.Parameter(t.tensor(1.5))
+        self.weight=t.nn.Parameter(w.clone())
     def forward(self,x):
         return x*self.weight
-m=Scale()
+m=Scale(t.tensor(1.5))
 print(m(t.tensor([2.,-4.])))
 # Hidden checks
 assert m(t.tensor([2.,-4.])).detach().tolist()==[3.,-6.]
 ```
 
-## Worked example
+`super().__init__()` runs `Module`'s own constructor, which creates the registry. The next line, attaching a `Parameter` to `self`, is caught by that registry and recorded, so `named_parameters()` can later hand it to an optimizer. `Parameter` also sets `requires_grad=True`.
 
-We give a module a trainable offset and check that registration actually happened. First the module: the constructor stores one scalar `Parameter` named `bias`, and `forward` adds it.
+```python
+print([n for n,_ in m.named_parameters()])
+print(m.weight.requires_grad)
+# Hidden checks
+assert [n for n,_ in m.named_parameters()]==["weight"]
+```
+
+`w.clone()` copies the starting value. Without it the parameter would share memory with `w`, and training would silently change the caller's tensor.
+
+A parameter can be FROZEN: still registered, still saved, but given `requires_grad=False` so no gradient reaches it.
+
+```python
+f=t.nn.Parameter(t.tensor(2.),requires_grad=False)
+print(f.requires_grad)
+# Hidden checks
+assert not f.requires_grad
+```
+
+Reading `self.weight` twice in `forward` uses ONE tensor twice. It is still one parameter, and gradients from both uses add into it.
+
+A module can own other modules. Assign a child module to `self` in `__init__`, and the parent's `named_parameters()` finds the child's parameters, prefixed by the child's attribute name: `scale.weight`.
+
+```python
+class Parent(t.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.scale=Scale(t.tensor(2.))
+    def forward(self,x):
+        return self.scale(x)
+print([n for n,_ in Parent().named_parameters()])
+# Hidden checks
+assert [n for n,_ in Parent().named_parameters()]==["scale.weight"]
+```
+
+`print(m)` shows a module's name and children. Defining `extra_repr(self)` to return a string adds that string inside the brackets.
+
+## Worked example: Building modules with trainable weights and checking what training sees
+
+The problem: build a module whose parameter `weight` starts at `[1, -2, 0.5]` and returns the weighted sum of `x` along its last axis; check its parameters. Then build a frozen variant, a module that reads one scalar weight on both sides of a ReLU, a parent that finds a child's weight, and a module that reports its weight when printed.
+
+The idea: `Parameter` in `__init__` after `super().__init__()`; everything else is ordinary tensor code in `forward`. Map the givens: `w` is `(3,)`, so `x` is `(..., 3)` and the output is `(...)`.
 
 ```python
 import torch as t
-class Shift(t.nn.Module):
-    def __init__(self):
+class WeightedSum(t.nn.Module):
+    def __init__(self,w):
         super().__init__()
-        self.bias=t.nn.Parameter(t.tensor(0.25))
+        self.weight=t.nn.Parameter(w.clone())
     def forward(self,x):
-        return x+self.bias
-m=Shift()
-print(m(t.tensor([1.,2.])))
+        return (x*self.weight).sum(dim=-1)
+w=t.tensor([1.,-2.,.5])
+m=WeightedSum(w)
+x=t.tensor([[2.,1.,4.],[0.,1.,0.]])
+print(m(x))
 # Hidden checks
-assert m(t.tensor([1.,2.])).detach().tolist()==[1.25,2.25]
+assert m(x).tolist()==[2.,-2.]
 ```
 
-Now the check that matters for training: `named_parameters()` lists what an optimizer would receive. The name is the attribute name, and the tensor requires a gradient because `Parameter` set that for us.
+Row `0` is `2 - 2 + 2 = 2`. The optimizer would receive one tensor named `weight`, a copy of `w`.
 
 ```python
-names=[name for name,_ in m.named_parameters()]
-print(names, m.bias.requires_grad)
+print([n for n,_ in m.named_parameters()])
+print(m.weight.data_ptr()==w.data_ptr())
 # Hidden checks
-assert names==["bias"] and m.bias.requires_grad
+assert m.weight.data_ptr()!=w.data_ptr()
 ```
+
+Frozen: the same module with `requires_grad=False`. It is still listed as a parameter, but a backward pass leaves its gradient empty.
+
+```python
+class Frozen(t.nn.Module):
+    def __init__(self,w):
+        super().__init__()
+        self.weight=t.nn.Parameter(w.clone(),
+                                   requires_grad=False)
+    def forward(self,x):
+        return x*self.weight
+fz=Frozen(t.tensor(3.))
+print([n for n,_ in fz.named_parameters()])
+print(fz.weight.requires_grad)
+# Hidden checks
+assert not fz.weight.requires_grad
+```
+
+One scalar on both sides of a ReLU: `weight · relu(weight · x)`. With `weight = -2` and `x = [-1, 3]`, the inner products are `[2, -6]`, ReLU gives `[2, 0]`, and the outer product gives `[-4, 0]`.
+
+```python
+class Twice(t.nn.Module):
+    def __init__(self,w):
+        super().__init__()
+        self.weight=t.nn.Parameter(w.clone())
+    def forward(self,x):
+        return (x*self.weight).clamp(min=0)*self.weight
+tw=Twice(t.tensor(-2.))
+print(tw(t.tensor([-1.,3.])))
+print(len(list(tw.parameters())))
+# Hidden checks
+assert tw(t.tensor([-1.,3.])).tolist()==[-4.,0.]
+```
+
+The two uses share one parameter, and the gradient adds both paths. For `x = -1` the output is `w · (w · x) = w² · x`, whose derivative in `w` is `2 · w · x = 4`.
+
+```python
+tw(t.tensor([-1.])).sum().backward()
+print(tw.weight.grad)
+# Hidden checks
+assert tw.weight.grad.item()==4.
+```
+
+A parent that owns a child named `scale`, and returns the positive part of `scale(x)`. Parameter discovery finds `scale.weight`.
+
+```python
+class Scale(t.nn.Module):
+    def __init__(self,w):
+        super().__init__()
+        self.weight=t.nn.Parameter(w.clone())
+    def forward(self,x):
+        return x*self.weight
+class Model(t.nn.Module):
+    def __init__(self,w):
+        super().__init__()
+        self.scale=Scale(w)
+    def forward(self,x):
+        return self.scale(x).clamp(min=0)
+pm=Model(t.tensor(2.))
+print([n for n,_ in pm.named_parameters()])
+print(pm(t.tensor([-1.,3.])))
+# Hidden checks
+assert [n for n,_ in pm.named_parameters()]==["scale.weight"]
+```
+
+Reporting the weight when printed: `extra_repr` returns a string, and `.item()` turns the one-element tensor into a plain number.
+
+```python
+class Shown(Scale):
+    def extra_repr(self):
+        return "weight="+str(self.weight.item())
+print(Shown(t.tensor(.5)))
+# Hidden checks
+assert Shown(t.tensor(.5)).extra_repr()=="weight=0.5"
+```
+
+`WeightedSum` gives `[2, -2]` from one copied parameter; the shared-weight module gives `[-4, 0]` with gradient `4`; the parent sees `scale.weight`.
 
 ## Faded practice
 
@@ -174,9 +318,7 @@ def solve(w,b):
 
 ## Concept: Buffers are state that is saved but not trained
 
-Some state belongs to a model without being learned: a calibration offset, a fixed mask, and later the running statistics of BatchNorm. Register it with `self.register_buffer("name", tensor)` inside `__init__`, after `super().__init__()`, and read it as `self.name`. The rule for choosing: if an optimizer should update it, `Parameter`; if it must travel with the model but never be trained, buffer; if neither, it is not model state at all.
-
-The reason a buffer is more than a plain attribute is that `Module` tracks it: `m.to(dtype)` and `m.to(device)` convert buffers along with parameters, and `state_dict()` saves them, so a reloaded model has the same offset it was trained with. A plain tensor attribute is left behind by all three. And unlike a `Parameter`, a buffer is not returned by `parameters()`, so the optimizer never touches it — which is exactly the contract.
+Some state belongs to a model without being learned: a fixed scale, a mask, a call count, later BatchNorm's running statistics. Register it with `self.register_buffer("name", tensor)` in `__init__`, after `super().__init__()`, and read it as `self.name`.
 
 ```python
 import torch as t
@@ -187,30 +329,83 @@ class Offset(t.nn.Module):
     def forward(self,x):
         return x+self.offset
 m=Offset()
-print(m(t.tensor([1.,-1.])), list(m.parameters()))
+print(m(t.tensor([1.,-1.])))
 # Hidden checks
-assert m(t.tensor([1.,-1.])).tolist()==[4.,2.] and list(m.parameters())==[]
+assert m(t.tensor([1.,-1.])).tolist()==[4.,2.]
 ```
 
-## Worked example
-
-We confirm the two things a buffer promises: it follows the module through a dtype change, and it appears in the saved state. First the dtype: `m.to(t.float64)` converts the buffer even though it is not a parameter.
+A buffer is NOT returned by `parameters()`, so the optimizer never touches it.
 
 ```python
-m=Offset().to(t.float64)
-print(m.offset.dtype)
+print(list(m.parameters()))
 # Hidden checks
-assert m.offset.dtype==t.float64
+assert list(m.parameters())==[]
 ```
 
-Then the state dict, which is what `save` writes and `load_state_dict` reads. The buffer is in it under its registered name, and there is no parameter entry because the module has none.
+But `Module` tracks it: `m.to(dtype)` converts it, and `state_dict()` saves it, so a reloaded model has the same value. A plain tensor attribute would be left behind by both.
 
 ```python
-keys=list(m.state_dict())
-print(keys)
+print(m.to(t.float64).offset.dtype)
+print(list(m.state_dict()))
 # Hidden checks
-assert keys==["offset"]
+assert list(m.state_dict())==["offset"]
 ```
+
+The rule for choosing: the optimizer should update it → `Parameter`; it must travel with the model but never be trained → buffer; neither → not model state.
+
+A buffer can be changed inside `forward`, in place, for bookkeeping such as counting calls: `self.calls += 1`.
+
+## Worked example: Giving a module a fixed scale and a call counter
+
+The problem: build a module that multiplies by a FIXED scale taken from `w = 4`, and one that counts its forward calls in an integer buffer named `calls`, starting at `0`, and returns `x` unchanged. Check that neither has parameters, call the counter three times, and save its state.
+
+The idea: `register_buffer` for both; the counter edits its buffer in `forward`. Map the givens: both buffers are scalars; `calls` is an integer tensor, `t.tensor(0)`.
+
+```python
+import torch as t
+class FixedScale(t.nn.Module):
+    def __init__(self,w):
+        super().__init__()
+        self.register_buffer("scale",w.clone())
+    def forward(self,x):
+        return x*self.scale
+fs=FixedScale(t.tensor(4.))
+print(fs(t.tensor([1.,-.5])))
+print(list(fs.parameters()), list(fs.state_dict()))
+# Hidden checks
+assert fs(t.tensor([1.,-.5])).tolist()==[4.,-2.]
+assert list(fs.parameters())==[]
+```
+
+The counter: start at `0`, add `1` in place on every call, return the input as it came.
+
+```python
+class Counter(t.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.register_buffer("calls",t.tensor(0))
+    def forward(self,x):
+        self.calls+=1
+        return x
+c=Counter()
+for _ in range(3):
+    out=c(t.tensor([7.]))
+print(c.calls, out)
+# Hidden checks
+assert c.calls.item()==3 and out.tolist()==[7.]
+```
+
+The count is saved with the model: a fresh counter loaded from this state dict starts at `3`.
+
+```python
+fresh=Counter()
+fresh.load_state_dict(c.state_dict())
+print(fresh.calls)
+# Hidden checks
+assert fresh.calls.item()==3
+```
+
+The fixed scale maps `[1, -0.5]` to `[4, -2]` with no parameters; the counter reads `3` after three calls and keeps it through a save and reload.
 
 ## Faded practice
 
@@ -252,20 +447,20 @@ Return a module that adds a trainable scalar offset to x: register the scalar fr
 ### q1176
 Return a module that counts its forward calls in an integer buffer named calls (starting at zero) and returns x unchanged.
 
-### q1177
-Return a model containing one child module named scale, whose sole parameter weight starts at scalar tensor w. Output is the positive part of x times that weight. Parent parameter discovery must find scale.weight.
+### q1179
+Return a learned scaling module whose parameter weight (from w) is FROZEN: it stays a registered parameter but requires no gradient. Forward returns x times weight.
+
+### q1181
+Return a learned scaling module (parameter weight from w, forward x times weight) whose extra_repr reports the current weight as the string "weight=<value>", using the tensor's item().
 
 ### q1178
 Return a module with a trainable vector parameter weight initialized from w (n,), whose forward returns the weighted sum of x (...,n) along its last axis, shape (...).
 
-### q1179
-Return a learned scaling module whose parameter weight (from w) is FROZEN: it stays a registered parameter but requires no gradient. Forward returns x times weight.
-
 ### q1180
-Return a module using the same trainable scalar on both sides of a ReLU: positive part of x times weight, then multiplied by weight again. Register weight only once. w: scalar float tensor.
+Return a module using the same trainable scalar on both sides of a ReLU: the positive part of (x times weight), then multiplied by weight again. Register weight only once. w: scalar float tensor.
 
-### q1181
-Return a learned scaling module (parameter weight from w, forward x times weight) whose extra_repr reports the current weight as the string "weight=<value>", using the tensor's item().
+### q1177
+Return a model containing one child module named scale, whose sole parameter weight starts at scalar tensor w. Output is the positive part of scale(x), that is, of (x times that weight). Parent parameter discovery must find scale.weight.
 
 ## Integrated practice
 

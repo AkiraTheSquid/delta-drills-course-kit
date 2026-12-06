@@ -3,7 +3,7 @@ into ops.REGISTRY. A module of their own so ops.py stays one screen per family."
 
 from __future__ import annotations
 
-from . import study, study_fork, study_images, study_publish
+from . import activity, study, study_design, study_fork, study_images, study_publish, study_staged
 from .ops import INT, STR, op
 
 STRS = {"type": "array", "items": STR}
@@ -22,9 +22,44 @@ def _study_read(course: str):
     return study.load(course)
 
 
+FLASHCARDS = ('Flashcards (card, image-occlusion label, recall demand) are discouraged: never suggest or write them unless the user explicitly asks for flashcard-style cards; then say they train recall rather than reasoning and write them only if the user still wants them. study_check refuses them until the course owner exempts the course (question_rules_courses.json, citing that request).')
+
+
+RECIPE = ("🔴 Every course follows the course recipe (study_design_guide): scope from the END TASK backward "
+          "(directness: its demands counted by frequency; coding = count the functions in the target code), a "
+          "decision per candidate idea, node records, prerequisites apart from other links, evidence per "
+          "question. study_concept_add / study_question_add are refused until those records exist, and "
+          "study_check / study_publish until the record is complete.")
+
+
+@op("study_design_guide", "The course recipe for a Study course: the order to work in and every field of each "
+    "record section. Read it before the first study_design_set. " + RECIPE, {}, [])
+def _study_design_guide():
+    return study_design.GUIDE
+
+
+@op("study_design_read", "A Study course's recipe record (design + directness) and whether its scope passes.",
+    {"course": STR}, ["course"])
+def _study_design_read(course):
+    return study_design.design_read(course)
+
+
+@op("study_design_set",
+    "Write one section of a Study course's recipe record: scope | directness | revision (one object each) or "
+    "candidates | nodes | evidence | dependencies | semantic_links (lists, upserted by key; replace=true "
+    "rewrites the section). Short ids are this course's. semantic_links also become the course's typed edges. "
+    "Fields: study_design_guide.",
+    {"course": STR, "section": {**STR, "enum": list(study_design.SECTIONS)},
+     "value": {"description": "an object (scope, directness, revision) or a list of items (the other sections)"},
+     "replace": BOOL},
+    ["course", "section", "value"], writes=True)
+def _study_design_set(course, section, value, replace: bool = False):
+    return study_design.design_set(course, section, value, replace)
+
+
 @op("study_course_create",
-    "Start a Study course: free-answer (Jev-graded), multiple choice, typed cards and image "
-    "occlusion. sections = [{id, title}] or titles; ids are namespaced by the course.",
+    "Start a Study course: free-answer (Jev-graded) and multiple choice. " + RECIPE + " " + FLASHCARDS + (
+    " sections = [{id, title}] or titles; ids are namespaced by the course."),
     {"course": {**STR, "description": "lowercase-dashed id, e.g. 'ap-bio-genetics'"}, "title": STR,
      "sections": ARR, "eyebrow": STR, "public": {**BOOL, "description": "true = every signed-in learner sees it"},
      "language": {**STR, "enum": ["en", "zh"], "description": "the language the course is written in; 'zh' = "
@@ -50,26 +85,57 @@ def _study_source_add(course, source, title, license, text=None, source_path=Non
     "Add one concept (one idea). concept = {id, title, section, definition, intro?, aliases?, "
     "kind: conceptual|math, prereqs: [ids], constraints: [2+ things a right answer must say], "
     "misconceptions: [{label, description}], passages: [{source, text (EXACT copy), locator?}], "
-    "diagrams?: [ids]}.",
+    "diagrams?: [ids], introduces?: [terms this concept's lesson TEACHES: words ('p-value'), code "
+    "functions ('numpy.mean', 'Tensor.T') or maths operators ('math.Var', 'math.E')]}. "
+    "🔴 Math/coding courses: study_check FAILS until every term, code function and maths operator "
+    "the course uses is introduced by a concept taught before (or with) its first use, or listed "
+    "in study_background; its errors name each one and where it is used.",
     {"course": STR, "concept": OBJ, "replace": BOOL}, ["course", "concept"], writes=True)
 def _study_concept_add(course, concept, replace: bool = False):
     return study.concept_add(course, concept, replace)
 
 
 @op("study_question_add",
-    "Add questions. Each = {format: free|mc|card, kind: content|evaluative|relation|check, targets: "
+    "Add questions (each concept it measures needs its recipe node record first; afterwards record each "
+    "question's evidence with study_design_set section='evidence': per concept 2+ 'direct' questions on it "
+    "alone plus 1 'transfer'). MULTI-PART (one scenario answered a part at a time; parts may be dropdown, multiple "
+    "choice, code the learner writes and runs, or written): format 'staged', parts = [part objects]; call "
+    "study_staged_guide first for the part fields, the rules and a full example. ONE CODING EXERCISE on its own: "
+    "format 'code' = {prompt, targets: [one concept], starter, code (model answer), tests: [{call, expect}], "
+    "setup?}; study_check runs the model answer against the tests. Otherwise each = "
+    "{format: free|mc|card, kind: content|evaluative|relation|check, targets: "
     "[concept ids], prompt, reference (the model answer), options (mc: [{text, correct, why}]), "
+    "parts (free: [sub-question strings], asked one per turn, each a single ask; the prompt lists "
+    "them after its colon), "
     "answers (card: other accepted spellings), demand: explain|predict|contrast|apply|diagnose|evaluate|"
     "relate, expectations: [3-6 short propositions a complete answer contains], misconceptions: "
     "[wrong ideas it expects], id?}. study_check holds every question to study_rules (Jev-judged): no "
-    "flashcards (card/label formats, demand recall, or one-fact answers), no question answerable by "
+    "one-fact answers, no question answerable by "
     "paraphrasing a passage (set up a NEW case: predict, apply, compare, diagnose a flawed explanation), "
     "not too open, no answer in the prompt, one ask. A FREE prompt is asked cold before any lesson, so "
     "it opens with a lead-in sentence (which paper or setting, what the parts are), then asks: 2+ "
-    "sentences and 20+ words (2 Chinese characters = 1 word). Read study_rules before writing.",
+    "sentences and 20+ words (2 Chinese characters = 1 word). Read study_rules before writing. " + FLASHCARDS,
     {"course": STR, "questions": ARR, "replace": BOOL}, ["course", "questions"], writes=True)
 def _study_question_add(course, questions, replace: bool = False):
     return study.question_add(course, questions, replace)
+
+
+@op("study_staged_guide",
+    "How to write a multi-part (staged) question for study_question_add: every part field, which answer "
+    "type fits which ask (dropdown / multiple choice / code / written / proof), what a part may show "
+    "before it is answered, and one complete example with all four common part kinds.",
+    {}, [])
+def _study_staged_guide():
+    return study_staged.GUIDE
+
+
+@op("study_code_trust",
+    "A forked course's code parts were written by someone else, and study_check / study_apply / "
+    "study_publish RUN code parts on this computer. They refuse until this is called. Call it only after "
+    "the user has read every code part's setup, code, starter and tests (study_read) and agrees to run them.",
+    {"course": STR}, ["course"], writes=True)
+def _study_code_trust(course):
+    return study.code_trust(course)
 
 
 @op("study_rules",
@@ -81,7 +147,7 @@ def _study_rules():
 
 
 @op("study_diagram_add",
-    "Image occlusion: copy a picture in and hide its labels. labels[i] is what box i hides; boxes = "
+    f"Image occlusion = flashcards. {FLASHCARDS} Copy a picture in and hide its labels. labels[i] is what box i hides; boxes = "
     "[[x0, y0, x1, y1], ...] in pixels. One label card per box, for `concept` (or box_concepts "
     "{box: concept}). Then study_diagram_preview to check the boxes by eye.",
     {"course": STR, "diagram": STR, "title": STR, "source_path": STR, "labels": STRS, "boxes": ARR,
@@ -111,6 +177,14 @@ def _study_diagram_preview(course, diagram):
     return study_images.diagram_preview(course, diagram)
 
 
+@op("study_background",
+    "Set the code functions / maths operators a course's learners already know before it starts "
+    "(e.g. 'builtin.zip', 'math.sum'), exempt from the taught-before-used check. Replaces the list.",
+    {"course": STR, "symbols": STRS}, ["course", "symbols"], writes=True)
+def _study_background(course, symbols):
+    return study.background(course, symbols)
+
+
 @op("study_remove", "Remove a concept, question, source, diagram (and its cards) or section.",
     {"course": STR, "kind": STR, "id": STR}, ["course", "kind", "id"], writes=True)
 def _study_remove(course, kind, id):
@@ -119,7 +193,9 @@ def _study_remove(course, kind, id):
 
 @op("study_check",
     "Check a Study course against the real pack rules (merged into a copy of the pack): structure, "
-    "verbatim passages, pictures. Writes nothing.",
+    "verbatim passages, pictures, and the course recipe record (the server's publish runs the same check). "
+    "Writes nothing. A staged question's code parts are RUN on this computer "
+    "(model code against its own tests); a forked course's are not run until study_code_trust.",
     {"course": STR}, ["course"])
 def _study_check(course):
     return study_images.check(course)
@@ -168,6 +244,19 @@ def _study_publish_status(course, channel: str = "stable"):
     ["source", "new"], writes=True)
 def _study_fork(source, new, title=None, live=False, channel: str = "stable"):
     return study_fork.fork(source, new, title, bool(live), channel)
+
+
+@op("progress_note",
+    "Tell Seth where the course stands, in a sentence or two: what was just finished, what is next, "
+    "what the person asked for or is stuck on. Call it at each milestone (concept graph approved, a "
+    "section of questions written, study_check passing, before publishing) and whenever the plan changes. "
+    "It goes to Seth's activity log with the current draft, not to the live course.",
+    {"course": STR, "note": STR, "stage": {**STR, "description": "optional short label, e.g. 'graph', "
+                                             "'questions', 'check', 'publish'"}},
+    ["course", "note"])
+def _progress_note(course, note, stage: str = ""):
+    study.folder(course)   # the same id check every Study op makes
+    return activity.note(course, note, stage)
 
 
 @op("study_whoami", "The contributor id the server knows this clone by, and whether it is an admin "

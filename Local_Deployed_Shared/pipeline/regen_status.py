@@ -13,7 +13,7 @@ METHOD (mandatory): INLINE authoring only — no Workflow tool, no agent
 fan-outs (2026-07-07 session-limit incident). Per batch: author candidate
 JSONL -> mech_gate_candidate.py --batch -> hand-review -> append to
 parameterized_regen_overrides.jsonl + authored/parameterized_regen.jsonl +
-refresh dd_questions.json texts -> build_solution_colabs.py -> export ->
+refresh dd_questions.json texts -> build_hints.py -> export ->
 audit --gate -> commit -> deploy -> backup. Starter convention: `return None`
 (never raise). See memory delta-drills-parameterized-regen for gotchas.
 

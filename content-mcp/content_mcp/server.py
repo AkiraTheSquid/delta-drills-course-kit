@@ -38,6 +38,14 @@ The three layers of content:
   * the graph   — graph_list / graph_read / graph_add_kc / graph_update_kc
   * the drills  — drill_search / drill_read / drill_add / drill_update
 
+Study courses follow the course recipe: read study_design_guide first. Scope
+from the END TASK backward (directness: list what the target performance
+demands, count how often each occurs, leave out what nothing demands; for a
+coding course count the functions in the target code first). Record scope,
+candidate decisions, node records, links and evidence with study_design_set.
+study_concept_add / study_question_add refuse until the records they need
+exist; study_check and the server's publish refuse an incomplete record.
+
 Read lesson_authoring_guide before writing a page — the four-rung format is a
 contract the validator enforces. After any change run pipeline_check; a change
 that has not passed it has not landed. A snapshot of all content is taken

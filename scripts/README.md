@@ -19,36 +19,6 @@
 - `lesson_quality.py`: the written standard for a worked example — INTRO, INTERLEAVE, PRINTS, CASES, GIVEAWAY, PROMPT_LEAK. Every rule is a defect that shipped, passed the structural validator, and was caught by a learner working the page. `strict_for(kp)` gates enforcement on the page having an `## Applied practice` section, so upgrading a page means opting into the standard rather than the standard failing 63 pages at once. Imported by both `validate_lessons.py` (errors) and `audit_ladder_pairing.py` (backlog report).
 - `compile_lessons.py`: emits `lessons_structured.json` with per-KP `segments` plus legacy aggregate fields (viewer.html back-compat).
 - `build_qmatrix.py`: derives `qmatrix_tags.json` question→KC tags from KP refs + hand-assigned leftovers.
-- `compile_web_notebooks.py`: the same nine notebooks, compiled for the BROWSER. Imports `generate_colab_notebooks.build_notebook` — deliberately the same function, not a parallel implementation — and reshapes its cells into `Local_Deployed_Shared/lessons/notebooks/<id>.json` plus a `manifest.json` the in-app Notebooks tab fetches. Each cell keeps its id and gains a `role` derived from that id (`setup`, `checker`, `problem`, `code`, `check`, `hints`, `solution`, `prose`), which is what `notebook-view.js` dispatches on. Deterministic and cwd-independent: running it twice writes byte-identical files. The deploy runs it after the question-bank export, because the compiled notebooks EMBED the bank.
-- `generate_colab_notebooks.py`: compiles the nine Colab notebooks from
-  `lessons_structured.json` + the question bank, and writes the
-  `question -> notebook` map TWICE from one run — `extension/panel/notebook-index.js`
-  (a `<script>` the MV3 side panel loads) and
-  `Local_Deployed_Shared/lessons/colab_notebooks.json` (fetched by the web app).
-  Both consumers navigate by that map, so it must come from the same pass that
-  wrote the `.ipynb` files; `Local_Deployed_Shared/practice/watch.py` fails if
-  the two copies disagree. Emits nbformat 4.5 with a deterministic
-  `metadata.id` per cell (`dd-q<question_id>` for a problem, `dd-kp-<slug(kc)>`
-  for a concept section) — that id is what Colab's `#scrollTo=` matches, and it
-  is the only reason a link can land on a specific problem.
-  **This script is the whole student-facing surface now.** Since 2026-07-31 the
-  practice panel renders no problem text, no worked example and no lesson: the
-  notebooks it writes carry all of it, and the panel only routes to them. The
-  map it emits therefore carries a `kps` entry (`kc -> "dd-kp-<slug(kc)>"`) so
-  the first-encounter gate can link to the section that teaches a concept —
-  the anchor only, since `kcs` already says which notebook it is in. The
-  anchor is computed here and shipped, never re-derived in JavaScript — a slug
-  that drifted by one character is an anchor Colab silently ignores.
-- `colab_grader.py`: the `dd_check(<problem id>)` a learner runs in the
-  notebook. Not imported by anything — everything between its `embed:start` /
-  `embed:end` markers is copied verbatim into one cell per notebook, because a
-  notebook opened from GitHub cannot import a file that lives in this repo. It
-  is a **fourth** implementation of the grading rule (`backend/app/code_runner.py`,
-  the Pyodide harness in `practice/api.js`, and `validate_lessons.py` are the
-  others), so `watch.py` execs it and grades the two cases that have already
-  caught drift once each. Run it directly for a smoke test. It also carries the
-  `np.load('/delta_numbers.npy')` rewrite the backend does in its preamble —
-  without it the 24 ARENA-image einops drills cannot run in Colab at all.
 - `solution_symbols.py`: the exhaustive symbol collector. `audit_lesson_syntax.Collector` answers "what library API does this show?"; this answers "what must the learner be able to WRITE?", which is a bigger set — every call, method, attribute, operator, comprehension, import, branch and literal, named in the same vocabulary the KP pages already declare in `new_syntax:`. Resolves imports (`import math` -> `math.sqrt`, not `Tensor.sqrt`), subtracts names the chunk binds itself, reports a base that is neither bound nor imported as `undefined.<name>.<attr>`, and matches a method under any receiver spelling (`xs.append` satisfies a declared `list.append`). `unhandled_node_types()` is its own completeness check.
 - `audit_solution_prereqs.py`: the guard built on it. For every drill, every symbol in the SOLUTION and in the PROBLEM (starter + prompt) must be declared by a KP whose KC sits at or before that drill's KC in the lattice. `--by-symbol`, `--kc-prefix numpy.,einops.`, `--qid`, `--surface`, `--new`, `--write-baseline`.
 - `audit_arena_grounding.py`: the other guard. Every library function a KP DECLARES or a drill USES must appear in the ARENA corpus; a symbol in zero of the 458 notebooks is attention spent on something no learner will need. Reads the frozen index, so it needs neither torch nor the corpus — which is what lets the fast structural watchers run it. `--surface declarations,solution,starter`, `--by-symbol`, `--kc-prefix`, `--new`, `--write-baseline`, `--check-index`.
@@ -59,11 +29,6 @@
 - `arena_grounding_baseline.json`: recorded ARENA-grounding debt, same ratchet contract as the file below.
 - `audit_arena_frequency.py`: what the real curriculum uses. Scans the 458 ARENA notebooks in `arena-book-colab/ARENA_5.0` (EXCLUDING `ch-1-foundations`, which is ours — measuring it would be measuring ourselves) and ranks every torch/einops operation by DOCUMENT FREQUENCY: how many notebooks you cannot read without it. Reads code cells **and fenced python inside markdown cells** — ARENA's worked solutions live in markdown, so reading only code cells measures the empty stubs. `--coverage` joins that against what our KP pages declare; `--write-index` refreshes the frozen index the guards read. Needs the torch venv: it separates a real `torch.Tensor` member from a `Path`/`str`/`dict` method of the same name.
 - `solution_prereq_baseline.json`: recorded debt. `watch.py` fails only on violations NOT in it.
-- `publish_colab_notebooks.sh`: pushes those notebooks to
-  `<owner>/arena-book-colab/ARENA_5.0/ch-1-foundations`. Colab can only open a
-  notebook from a URL, so **regenerating is not enough — unpublished changes are
-  invisible to learners.** The default repo is baked into
-  `practice/colab-route.js` as `DEFAULT_REPO`.
 
 ## Data & External Dependencies
 - Reads `Local_Deployed_Shared/questions_structured.json` (bank), `lessons/kc_registry.json`, `lessons/*/kp-*.md`.
@@ -128,6 +93,9 @@
   - Status: `RESOLVED` (2026-08-13) in the generator. Republishing the notebooks is what puts it in front of a learner.
 
 ## Recent Changes
+- 2026-11-10 (**Colab edition unwired**, Seth: "removing them from the wiring into the app itself"): `generate_colab_notebooks.py`, `colab_cells.py`, `colab_grader.py`, `publish_colab_notebooks.sh` and the side-panel `extension/` deleted; `watch.py` drops `check_colab_grader` (and the course-kit skip that existed for it); `test_aggregation_drills.py` keeps its backend/validator/browser-harness parity and drops the `dd_check` leg. `arena-book-colab/ARENA_5.0` stays: it is the ARENA corpus `audit_arena_frequency.py` measures. Backup: tag `backup/colab-removal-2026-11-10` + `~/Backups/delta-drills/`.
+- 2026-11-09 (later): `compile_paper_code.py` (built the deleted Code tab's `paper-code/` JSON) and `vendor_arena_site_css.py` (copied arena-site CSS onto the deleted ARENA notebook page) deleted.
+- 2026-11-09 (**notebook compilers deleted**, Seth: "all notebooks removed"): `compile_web_notebooks.py`, `compile_arena_notebooks.py`, `arena_curriculum.py` + `test_arena_curriculum.py`, `sync_arena_fork.sh` and `check_arena_groups.py` (with `lessons/arena_groups.json`) are gone. Each only fed the in-app notebooks deleted earlier the same day. Backup: tag `backup/notebooks-2026-11-09`. Colab generation (`generate_colab_notebooks.py`, `colab_cells.py`) is untouched.
 - 2026-10-07 (**course kit**): `watch.py` drops `check_colab_grader` only when `<repo>/.course-kit` exists (the public kit published by `ops/course-kit/`, which has no Colab extension). In this repo the check always runs.
 - 2026-09-25 (**math-page prose debt CLEARED**, prose baseline 61→38, all 23 `lessons/mathematics/` hits gone): the fix was ownership, not wording alone. `validate_math.py` now lets a CODE page own a `problems.json` (format belongs to the problem, ownership to the KC whose prerequisites cover what it assumes), and eight torch-flavoured MCs moved to their owners (cee3ef49, 1a3652c8 — table in `lessons/mathematics/README.md`). The rest was rewording: pure-math prompts that said "ray" before `math.ray-geometry` now say "a point moves along D"; q50106/q50108 ask about a 4-by-3 matrix and Mx instead of shapes and `@`; lead-ins to the pages' optional torch demos (kept — the user asked for code cells) no longer say tensor/stack/mask/axis/reduce. Keys and SymPy proofs untouched throughout. 🔴 Still open: 38 prose hits, all on the older python/tensor pages, and 43 `edge-missing`.
 - 2026-09-25 (**difficulty debt CLEARED, both baselines SHRUNK**, 69→43 graph, 67→61 prose): the difficulty check walked six item lists, but the served ladder is two rungs — `faded`/`guided` (ranks 0/1) are retired from `kc_graph._STAGE_TO_RANKS`, and `applied`/`solo` are the `independent` list itself (compile_lessons fills them from the same ids). 23 of the 26 `difficulty|…` findings compared a subset with its own superset or a retired rung with a live one. `audit_graph_structure.SERVED_LADDER = ("independent", "integrated")` now. The other 3 were real, and each was a single-move drill filed as Integrated: re-cut by KIND, not by score — `einops.pooling` q917–919/929–931 (one reduce) → Solo, q336/q377 (pool AND move axes; the page already called them that) → Integrated beside q920; `einops.attention-einsum` q1561 (one projection) → Solo, q1558 (contract then scale) → Integrated; `cnn.linear-layer` q1200 (q1198 minus the bias) → Solo, q1196 (weight rows both ways + ReLU + residual) → Integrated. Integrated floors unchanged (3/2/3). Glossary "ray" → `math.ray-geometry` and "dot product" → `math.dot-products-norms`: the math pages define both first (ray-geometry is a prerequisite of ray-parametrisation), so the hover was skipping the definition and 6 prose hits were false positives. 🔴 Still open: 61 prose hits (≈23 in `lessons/mathematics/`, which quiz torch code and say "ray" before `math.ray-geometry`; the rest are the older python/tensor pages) and 43 `edge-missing`.

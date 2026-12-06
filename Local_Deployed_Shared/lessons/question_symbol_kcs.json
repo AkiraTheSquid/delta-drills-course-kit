@@ -2777,6 +2777,10 @@
    ]
   },
   "108": {
+   "monitor.auroc": [
+    "torch.quantile",
+    "torch.quantile#dim"
+   ],
    "python.calling-functions": [
     "syntax.call",
     "syntax.keyword-argument"
@@ -28071,6 +28075,2424 @@
     "Tensor.shape"
    ]
   },
+  "1813": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith"
+   ],
+   "tensor.row-normalization": [
+    "Tensor.norm"
+   ],
+   "torch.linalg-basics": [
+    "syntax.matmul"
+   ]
+  },
+  "1814": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign"
+   ],
+   "tensor.row-normalization": [
+    "Tensor.norm",
+    "Tensor.norm#dim",
+    "Tensor.norm#keepdim"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim",
+    "syntax.bool-literal"
+   ]
+  },
+  "1815": {
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ]
+  },
+  "1816": {
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ]
+  },
+  "1817": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1818": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ]
+  },
+  "1819": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.argmin-argmax": [
+    "Tensor.argmax"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1820": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.argmin-argmax": [
+    "Tensor.argmax",
+    "Tensor.argmax#dim"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1821": {
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1822": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ]
+  },
+  "1823": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ]
+  },
+  "1824": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.argmin-argmax": [
+    "Tensor.argmax",
+    "Tensor.argmax#dim"
+   ],
+   "torch.constructors": [
+    "Tensor.all"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1825": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1826": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ]
+  },
+  "1827": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ]
+  },
+  "1828": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1829": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "tensor.stable-probabilities": [
+    "Tensor.exp"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1830": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1831": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1832": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1833": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.argmin-argmax": [
+    "Tensor.argmax"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1834": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1835": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1836": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.argmin-argmax": [
+    "torch.argmin"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1837": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "syntax.list-literal"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.stack-concat-interleave": [
+    "torch.cat"
+   ]
+  },
+  "1838": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "torch.constructors": [
+    "Tensor.all"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1839": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith"
+   ]
+  },
+  "1840": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith"
+   ]
+  },
+  "1841": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ]
+  },
+  "1842": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.min"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1843": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ]
+  },
+  "1844": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "syntax.list-literal"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.stack-concat-interleave": [
+    "torch.cat"
+   ]
+  },
+  "1845": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.if"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign"
+   ],
+   "torch.constructors": [
+    "Tensor.all"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ]
+  },
+  "1846": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ]
+  },
+  "1847": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.if"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len",
+    "syntax.list-literal"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign"
+   ],
+   "torch.constructors": [
+    "Tensor.all"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.stack-concat-interleave": [
+    "torch.cat"
+   ]
+  },
+  "1848": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.min"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1849": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1850": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "torch.aggregations": [
+    "Tensor.any"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1851": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.min"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1852": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ]
+  },
+  "1853": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1854": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index",
+    "syntax.negative-index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ]
+  },
+  "1855": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.values-and-names": [
+    "syntax.arith"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1856": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.min"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1857": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1858": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.min"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1859": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.comprehension",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.max"
+   ],
+   "torch.constructors": [
+    "torch.full"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item",
+    "torch.tensor"
+   ]
+  },
+  "1860": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1861": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1862": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ]
+  },
+  "1863": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1864": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1865": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.comprehension",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.max"
+   ],
+   "torch.constructors": [
+    "torch.full"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item",
+    "torch.tensor"
+   ]
+  },
+  "1866": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ]
+  },
+  "1867": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "monitor.forced-logprob": [
+    "torch.log_softmax",
+    "torch.log_softmax#dim"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1868": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "syntax.list-literal"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.max"
+   ],
+   "torch.constructors": [
+    "torch.full"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ],
+   "torch.stack-concat-interleave": [
+    "torch.cat"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item",
+    "Tensor.tolist"
+   ]
+  },
+  "1869": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "monitor.forced-logprob": [
+    "torch.log_softmax",
+    "torch.log_softmax#dim"
+   ],
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.ranges": [
+    "torch.arange"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1870": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.comprehension",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "builtin.float"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.max"
+   ],
+   "torch.constructors": [
+    "torch.full"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item",
+    "torch.tensor"
+   ]
+  },
+  "1871": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1872": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1873": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.argmin-argmax": [
+    "torch.argmax"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1874": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "builtin.float",
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ]
+  },
+  "1875": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "syntax.compare"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1876": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1877": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1878": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.comprehension",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "builtin.float"
+   ],
+   "python.values-and-names": [
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.max"
+   ],
+   "torch.constructors": [
+    "torch.full"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index",
+    "syntax.slice"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item",
+    "torch.tensor"
+   ]
+  },
+  "1879": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.comprehension"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.stack-concat-interleave": [
+    "torch.stack"
+   ]
+  },
+  "1880": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "builtin.float"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "tensor.row-normalization": [
+    "torch.where"
+   ],
+   "torch.aggregations": [
+    "Tensor.max",
+    "syntax.compare"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1881": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1882": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "syntax.list-literal"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.tensor-model": [
+    "torch.tensor"
+   ]
+  },
+  "1883": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1884": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1885": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1886": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.random-samplers": [
+    "torch.randint"
+   ],
+   "torch.random-seeding": [
+    "torch.randint#generator"
+   ]
+  },
+  "1887": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1888": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "torch.aggregations": [
+    "syntax.compare"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1889": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.constructors": [
+    "torch.zeros"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
   "189": {
    "python.calling-functions": [
     "syntax.call"
@@ -28096,6 +30518,315 @@
    ],
    "torch.reshape-flatten": [
     "Tensor.reshape"
+   ]
+  },
+  "1890": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len",
+    "syntax.list-literal"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "torch.tensor"
+   ]
+  },
+  "1891": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1892": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1893": {
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith"
+   ]
+  },
+  "1894": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.any",
+    "Tensor.any#dim"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1895": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1896": {
+   "python.calling-functions": [
+    "syntax.call",
+    "syntax.keyword-argument"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum"
+   ],
+   "torch.axis-reductions": [
+    "Tensor.sum#dim"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1897": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ]
+  },
+  "1898": {
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "torch.aggregations": [
+    "syntax.compare"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ]
+  },
+  "1899": {
+   "python.calling-functions": [
+    "builtin.max",
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
    ]
   },
   "19": {
@@ -28126,6 +30857,150 @@
    ],
    "torch.tensor-model": [
     "torch.tensor"
+   ]
+  },
+  "1900": {
+   "einops.reduce-model": [
+    "einops.reduce"
+   ],
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.constructors": [
+    "torch.zeros"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ]
+  },
+  "1901": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
+   ],
+   "torch.tensor-model": [
+    "Tensor.item"
+   ]
+  },
+  "1902": {
+   "python.calling-functions": [
+    "syntax.call"
+   ],
+   "python.control-flow": [
+    "syntax.aug-assign",
+    "syntax.for"
+   ],
+   "python.defining-functions": [
+    "syntax.def",
+    "syntax.docstring",
+    "syntax.return"
+   ],
+   "python.dots-and-imports": [
+    "syntax.attribute",
+    "syntax.import",
+    "syntax.import-as"
+   ],
+   "python.indexing": [
+    "syntax.index"
+   ],
+   "python.lists-and-tuples": [
+    "builtin.len",
+    "syntax.list-literal"
+   ],
+   "python.types-and-conversion": [
+    "syntax.equality"
+   ],
+   "python.values-and-names": [
+    "syntax.arith",
+    "syntax.assign",
+    "syntax.tuple"
+   ],
+   "torch.aggregations": [
+    "Tensor.sum",
+    "syntax.compare"
+   ],
+   "torch.boolean-masking": [
+    "syntax.bitwise"
+   ],
+   "torch.broadcasting-rules": [
+    "syntax.none"
+   ],
+   "torch.constructors": [
+    "torch.zeros"
+   ],
+   "torch.slicing-views": [
+    "syntax.multi-axis-index"
    ]
   },
   "192": {

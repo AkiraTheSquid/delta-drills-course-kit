@@ -184,4 +184,24 @@ def apply(course: str) -> dict:
             "This checkout has no live Study pack (the course kit never does). study_check is the "
             f"gate here: when it is ok, send study-courses/{course}/ as a pull request — it is "
             "applied and deployed from the private repo.")
-    return _helper("apply", str(study.folder(course)), str(live), timeout=900)
+    out = _helper("apply", str(study.folder(course)), str(live), timeout=900)
+    out["course_folder"] = _take_into_folder(course)
+    return out
+
+
+def _take_into_folder(course: str) -> dict:
+    """The live pack is compiled from course folders (SPEC_ONE_COURSE_MODEL P3):
+    a course applied here must land in its folder too, or the Oracle deploy
+    refuses (`course_folders.py check`). First apply → export; later → adopt.
+    A folder edited by hand since its last compile is never overwritten (adopt
+    refuses a conflict); the message says what to settle."""
+    cli = [str(paths.BACKEND_PY), str(paths.THIS_ONLY / "backend" / "scripts" / "course_folders.py")]
+    msgs = []
+    for cmd in ("export", "adopt"):
+        proc = subprocess.run([*cli, cmd, course], capture_output=True, text=True, timeout=600, cwd=str(paths.REPO))
+        msgs.append((proc.stdout.strip() or proc.stderr.strip()[-500:]))
+        if proc.returncode == 0:
+            return {"synced": True, "message": msgs[-1]}
+    return {"synced": False, "message": " / ".join(msgs),
+            "fix": "The pack has the course but its folder does not: settle it with "
+                   f"course_folders.py check / adopt {course}; the Oracle deploy refuses until it is ok."}

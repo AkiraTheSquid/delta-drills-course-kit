@@ -424,7 +424,8 @@ def apply_attempt(state, atom_id: str, correct: bool, *,
                   values: Optional[Mapping[str, float]] = None,
                   confidence: float = 1.0,
                   repeats: int = 1,
-                  now: Optional[datetime] = None) -> Dict[str, float]:
+                  now: Optional[datetime] = None,
+                  encompassed: Optional[Iterable[Tuple[str, float]]] = None) -> Dict[str, float]:
     """Fold one graded answer into `atom_id`, then FIRe-credit the simpler
     atoms it encompasses (correct answers only). Mutates the state's store;
     returns {atom: new mastery} for every atom it moved, for logging and the
@@ -443,6 +444,10 @@ def apply_attempt(state, atom_id: str, correct: bool, *,
     `repeats` folds the same outcome in that many times on the practiced atom
     (a multi-try MC answer with k wrong picks is k misses on one item); FIRe
     still fires once.
+
+    `encompassed` = ((simpler, propagation_weight), ...) for an atom outside
+    the drills' graph (a Study concept: concept_tutor/mastery.py); None reads
+    `encompassed_by(atom_id)`.
     """
     c = min(1.0, max(0.0, float(confidence)))
     changed: Dict[str, float] = {}
@@ -461,7 +466,7 @@ def apply_attempt(state, atom_id: str, correct: bool, *,
     changed[atom_id] = mastery(state, atom_id)
 
     if correct:
-        for simpler, w in encompassed_by(atom_id):
+        for simpler, w in (encompassed_by(atom_id) if encompassed is None else encompassed):
             sp = posterior(state, simpler)
             store[simpler] = observe(
                 sp, {}, True, c * w,

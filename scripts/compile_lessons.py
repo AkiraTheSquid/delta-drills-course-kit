@@ -148,6 +148,7 @@ def compile_lessons():
             "concept_markdown": seg["concept"],
             "watch_out_markdown": seg["watch_out"],
             "worked_example_markdown": seg["worked"],
+            "worked_title": seg.get("worked_title", ""),
             # A `kind: math` page has no runnable fence; the player then
             # leaves the scratch editor empty rather than crashing the compile.
             "worked_example_code": (code_fences(seg["worked"], "python") or [""])[0],

@@ -72,19 +72,22 @@ def _scope(violations, kc_prefix):
     return [v for v in violations if (v.get("kc") or "").startswith(pre)]
 
 
+def one_gate():
+    """THE taught-before-used gate (backend app/course_model/gate.py): one
+    entry for every course; this path is its coding side."""
+    import sys
+    from pathlib import Path
+    backend = str(Path(__file__).resolve().parents[1] / "This-Directory-Only" / "backend")
+    if backend not in sys.path:
+        sys.path.insert(0, backend)
+    from app.course_model import gate
+    return gate
+
+
 def check_solution_prereqs(kc_prefix=None) -> None:
-    """Every symbol a drill uses must already be taught. Fails on NEW only."""
-    import audit_solution_prereqs as A
-
-    known = A.load_baseline()
-    if known is None:
-        raise AssertionError(
-            "solution_prereq_baseline.json is missing — the ratchet cannot tell "
-            "new debt from old, so it cannot pass. Re-record it with "
-            "audit_solution_prereqs.py --write-baseline")
-
-    violations = _scope(A.find(A.SURFACES), kc_prefix)
-    new = sorted({A.key(v) for v in violations} - known)
+    """Every symbol a drill uses must already be taught. Fails on NEW only.
+    Runs through the one course gate (its coding adapter)."""
+    new = one_gate().code_new(kc_prefix=_prefixes(kc_prefix))
     where = f" under {','.join(_prefixes(kc_prefix))}" if kc_prefix else ""
     if new:
         raise AssertionError(

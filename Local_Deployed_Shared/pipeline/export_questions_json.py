@@ -687,8 +687,8 @@ def load_questions() -> list[dict]:
                 # uses, and primary_library was inferred above from the CSV's
                 # NumPy answer (topic "Numpy" wins outright there). Re-derive it
                 # from the code that will really be served, or a torch drill
-                # keeps announcing itself as numpy. Serving and Colab routing
-                # both sniff the code rather than this field, so this is
+                # keeps announcing itself as numpy. Serving sniffs
+                # the code rather than this field, so this is
                 # metadata hygiene — but analytics and fixture inference read it.
                 if TORCH_IMPORT_RE.search(answer_code or "") or TORCH_IMPORT_RE.search(
                     starter_code or ""

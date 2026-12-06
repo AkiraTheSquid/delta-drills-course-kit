@@ -23339,6 +23339,1308 @@
   "new_syntax": [],
   "source": "kp-integrated"
  },
+ "1813": {
+  "target_kcs": [
+   "tensor.cosine-similarity"
+  ],
+  "supporting_kcs": [
+   "tensor.row-normalization",
+   "torch.dot-matmul-patterns",
+   "torch.transpose-axes",
+   "torch.argmin-argmax"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1814": {
+  "target_kcs": [
+   "tensor.cosine-similarity"
+  ],
+  "supporting_kcs": [
+   "tensor.row-normalization",
+   "torch.dot-matmul-patterns",
+   "torch.transpose-axes",
+   "torch.argmin-argmax"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1815": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1816": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1817": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1818": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1819": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1820": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1821": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1822": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1823": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1824": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1825": {
+  "target_kcs": [
+   "monitor.next-token-logits"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.argmin-argmax",
+   "torch.slicing-views"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1826": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-faded"
+ },
+ "1827": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-faded"
+ },
+ "1828": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1829": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1830": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1831": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1832": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1833": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-independent"
+ },
+ "1834": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-integrated"
+ },
+ "1835": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-integrated"
+ },
+ "1836": {
+  "target_kcs": [
+   "monitor.forced-logprob"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "tensor.stable-probabilities",
+   "tensor.indexed-selection",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.log_softmax",
+   "torch.log_softmax#dim"
+  ],
+  "source": "kp-integrated"
+ },
+ "1837": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1838": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1839": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1840": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1841": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1842": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1843": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1844": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1845": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1846": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1847": {
+  "target_kcs": [
+   "monitor.forced-sequence"
+  ],
+  "supporting_kcs": [
+   "monitor.next-token-logits",
+   "torch.stack-concat-interleave",
+   "python.control-flow",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1848": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-faded"
+ },
+ "1849": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-faded"
+ },
+ "1850": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1851": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1852": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1853": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1854": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1855": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-independent"
+ },
+ "1856": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-integrated"
+ },
+ "1857": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-integrated"
+ },
+ "1858": {
+  "target_kcs": [
+   "monitor.reasoning-boundaries"
+  ],
+  "supporting_kcs": [
+   "tensor.indexed-selection",
+   "torch.boolean-masking",
+   "tensor.row-normalization",
+   "einops.reduce-model"
+  ],
+  "new_syntax": [
+   "torch.nonzero"
+  ],
+  "source": "kp-integrated"
+ },
+ "1859": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1860": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1861": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1862": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1863": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1864": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1865": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1866": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1867": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1868": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1869": {
+  "target_kcs": [
+   "monitor.padded-batch"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.forced-sequence",
+   "torch.constructors",
+   "torch.slice-assignment",
+   "torch.broadcasting-rules",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1870": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1871": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-faded"
+ },
+ "1872": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1873": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1874": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1875": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1876": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1877": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "1878": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1879": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1880": {
+  "target_kcs": [
+   "monitor.prompt-score"
+  ],
+  "supporting_kcs": [
+   "monitor.forced-logprob",
+   "monitor.reasoning-boundaries",
+   "einops.reduce-model",
+   "torch.constructors",
+   "torch.stack-concat-interleave",
+   "torch.slice-assignment",
+   "python.control-flow"
+  ],
+  "new_syntax": [],
+  "source": "kp-integrated"
+ },
+ "1881": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-faded"
+ },
+ "1882": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-faded"
+ },
+ "1883": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1884": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1885": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1886": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1887": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1888": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-independent"
+ },
+ "1889": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-integrated"
+ },
+ "1890": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-integrated"
+ },
+ "1891": {
+  "target_kcs": [
+   "monitor.auroc"
+  ],
+  "supporting_kcs": [
+   "monitor.prompt-score",
+   "torch.broadcasting-rules",
+   "torch.boolean-masking",
+   "torch.random-seeding"
+  ],
+  "new_syntax": [
+   "torch.quantile"
+  ],
+  "source": "kp-integrated"
+ },
+ "1892": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-faded"
+ },
+ "1893": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-faded"
+ },
+ "1894": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1895": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1896": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1897": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1898": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1899": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-independent"
+ },
+ "1900": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-integrated"
+ },
+ "1901": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-integrated"
+ },
+ "1902": {
+  "target_kcs": [
+   "monitor.baselines"
+  ],
+  "supporting_kcs": [
+   "monitor.auroc",
+   "monitor.prompt-score",
+   "tensor.row-normalization"
+  ],
+  "new_syntax": [
+   "Tensor.float"
+  ],
+  "source": "kp-integrated"
+ },
  "50000": {
   "target_kcs": [
    "math.ray-geometry"

@@ -42,8 +42,6 @@ SCRIPTS = REPO / "scripts"
 VALIDATE_SCRIPT = SCRIPTS / "validate_lessons.py"
 COMPILE_SCRIPT = SCRIPTS / "compile_lessons.py"
 QMATRIX_SCRIPT = SCRIPTS / "build_qmatrix.py"
-WEB_NOTEBOOKS_SCRIPT = SCRIPTS / "compile_web_notebooks.py"
-COLAB_NOTEBOOKS_SCRIPT = SCRIPTS / "generate_colab_notebooks.py"
 
 THIS_ONLY = REPO / "This-Directory-Only"
 CSV_DIR = THIS_ONLY / "csv files of problems"

@@ -28,14 +28,14 @@ import re
 import shutil
 from pathlib import Path
 
-from . import paths
+from . import paths, study_staged
 
 COURSE_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 LOCAL_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # A pid's local part: words joined by "-", segments by "." (passage ids are
 # <concept>.p1). No "/" and no empty segment, so never a path step.
 PID_LOCAL_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*")
-FORMATS = ("free", "mc", "label", "card")
+FORMATS = ("free", "mc", "label", "card", "staged")
 KINDS = ("content", "evaluative", "relation", "check")
 SOURCE_EXT = {".md", ".txt", ".html", ".htm"}
 PALETTE = ["#2563EB", "#16A34A", "#DC2626", "#9333EA", "#EA580C", "#0891B2", "#CA8A04", "#DB2777"]
@@ -142,7 +142,10 @@ def create(course: str, title: str, sections: list, eyebrow: str = "", public: b
     save(course, spec)
     return {"course": course, "folder": str(folder(course).relative_to(paths.REPO)),
             "sections": [s["id"] for s in secs],
-            "next_steps": ["study_source_add: the text every passage is quoted from (verbatim).",
+            "next_steps": ["study_design_guide: the course recipe. Concepts and questions are refused until "
+                           "its records exist.",
+                           "study_source_add: the text every passage is quoted from (verbatim).",
+                           "study_design_set: scope and directness, candidate decisions, node records.",
                            "study_concept_add per idea, prerequisites first.",
                            "study_question_add (free / mc / card) and study_diagram_add (image occlusion).",
                            "study_check until ok, then study_apply (private repo) or a pull request (kit)."]}
@@ -190,6 +193,31 @@ def _constraints(cid: str, items: list) -> list:
     return out
 
 
+def _terms(spec: dict) -> dict:
+    """course.json "terms": the wrapped taught-before-used sidecar (backend term_prereqs)."""
+    t = spec.get("terms")
+    if not isinstance(t, dict) or not isinstance(t.get("terms"), dict):
+        t = {"terms": dict(t or {})}       # flat form -> wrapped
+    spec["terms"] = t
+    return t
+
+
+def _introduces(items: list) -> list:
+    """What a concept's lesson teaches: a word ("p-value"), a detected symbol
+    key ("numpy.mean", "Tensor.T", "math.Var"), or {term, pattern?, ignore_case?}."""
+    if not isinstance(items, list):
+        raise ValueError("`introduces` is a list, e.g. [\"p-value\", \"numpy.mean\"].")
+    out = []
+    for x in items:
+        if not isinstance(x, (str, dict)):
+            raise ValueError(f"`introduces` entry {x!r}: a string or {{term, pattern?, ignore_case?}}.")
+        row = {"term": x} if isinstance(x, str) else {k: x[k] for k in ("term", "pattern", "ignore_case") if k in x}
+        if not str(row.get("term", "")).strip():
+            raise ValueError("Each `introduces` entry needs a term.")
+        out.append(row)
+    return out
+
+
 def concept_add(course: str, concept: dict, replace: bool = False) -> dict:
     spec = load(course)
     c = dict(concept)
@@ -197,6 +225,8 @@ def concept_add(course: str, concept: dict, replace: bool = False) -> dict:
         if not c.get(key):
             raise ValueError(f"A concept needs `{key}`.")
     cid = pid(course, c["id"])
+    from . import study_design   # the course recipe comes first (Seth 2026-12-06)
+    study_design.guard_concept(course, spec, cid)
     section = pid(course, c["section"]) if c.get("section") else spec["sections"][0]["id"]
     if section not in {s["id"] for s in spec["sections"]}:
         raise ValueError(f"Unknown section '{c.get('section')}'. Sections: {[s['id'] for s in spec['sections']]}")
@@ -231,6 +261,11 @@ def concept_add(course: str, concept: dict, replace: bool = False) -> dict:
             "prereqs": {_ref(course, k): float(v) for k, v in prereqs.items()},
             "section": section, "diagrams": [_diagram_id(course, d) for d in c.get("diagrams", [])]}
     action = _upsert(spec["concepts"], node, replace, "concept")
+    # Taught before used (Seth 2026-11-07): a math/coding course fails
+    # study_check until every term, code function and maths operator it uses is
+    # introduced by the concept whose lesson teaches it.
+    if "introduces" in c:
+        _terms(spec)["terms"][cid] = _introduces(c["introduces"] if c["introduces"] is not None else [])
     # Replacing drops the concept's old inline passages, but not one it reuses by id.
     spec["passages"] = [x for x in spec["passages"]
                         if not x["id"].startswith(cid + ".p") or x["id"] in reused] + new_passages
@@ -242,6 +277,8 @@ def concept_add(course: str, concept: dict, replace: bool = False) -> dict:
 
 def question_add(course: str, questions: list, replace: bool = False) -> dict:
     spec = load(course)
+    from . import study_design   # each measured concept has its recipe node record
+    study_design.guard_questions(course, spec, questions)
     taken = {q["id"] for q in spec["questions"]}
     n = len(spec["questions"]) + 1
     done = []
@@ -249,6 +286,16 @@ def question_add(course: str, questions: list, replace: bool = False) -> dict:
     for raw in questions:
         q = dict(raw)
         fmt = q.get("format", "free")
+        if fmt == "code":      # a lone coding exercise = a staged question with ONE code part
+            lost = sorted(k for k in ("starter", "code", "tests") if not q.get(k))
+            if lost or q.get("parts"):
+                raise ValueError("format 'code' is one coding exercise: {prompt, targets: [one concept], starter, "
+                                 "code (the model answer), tests: [{call, expect}], setup?, solution?} and no "
+                                 f"`parts`{' (missing: ' + ', '.join(lost) + ')' if lost else ''}. For code as one "
+                                 "step among others use format 'staged' (study_staged_guide).")
+            q["parts"] = [{"kind": "code", "text": q.pop("task", "") or "Write the code. Run it against the tests.",
+                           **{k: q.pop(k) for k in ("starter", "setup", "code", "tests", "solution") if k in q}}]
+            q["format"] = fmt = "staged"
         if fmt not in FORMATS:
             raise ValueError(f"format must be one of {FORMATS}")
         if fmt == "label":
@@ -260,7 +307,7 @@ def question_add(course: str, questions: list, replace: bool = False) -> dict:
         qid = pid(course, q["id"]) if q.get("id") else f"{course}.q{n}"
         taken.add(qid)
         out = {"id": qid, "kind": q.get("kind", "content"), "format": fmt,
-               "demand": q.get("demand") or "explain",
+               "demand": q.get("demand") or ("apply" if fmt == "staged" else "explain"),
                "targets": [_ref(course, t) for t in q["targets"]], "prompt": q["prompt"],
                "reference": q.get("reference", "")}
         if out["kind"] not in KINDS:
@@ -278,6 +325,21 @@ def question_add(course: str, questions: list, replace: bool = False) -> dict:
         for key in ("rephrasings", "answers", "group", "expectations", "misconceptions"):
             if q.get(key):
                 out[key] = q[key]
+        for key in ("facet", "segment", "seconds"):
+            if q.get(key):
+                out[key] = q[key]
+        # Staged: the parts are objects, each its own answer type (study_staged.py).
+        # Free: sub-questions the app asks one per turn (pack.Question.parts), plain strings.
+        if fmt == "staged":
+            if len(out["targets"]) != 1:
+                raise ValueError("A staged question is served on ONE target concept (a part may name another: part.concept).")
+            out["parts"] = study_staged.parts(q.get("parts"), lambda t: _ref(course, t))
+            out["reference"] = out["reference"] or study_staged.reference(out["parts"])
+        elif q.get("parts"):
+            if fmt != "free" or not isinstance(q["parts"], list) or not all(isinstance(x, str) and x.strip() for x in q["parts"]):
+                raise ValueError("`parts` = a list of sub-question strings on a free question, or part objects "
+                                 "on a staged one (format 'staged').")
+            out["parts"] = q["parts"]
         if fmt == "card" and q.get("diagram"):
             out["diagram"] = _diagram_id(course, q["diagram"])
             out["box"] = int(q.get("box", -1))
@@ -288,11 +350,33 @@ def question_add(course: str, questions: list, replace: bool = False) -> dict:
     return {"added": done, "next_step": "study_check."}
 
 
+def code_trust(course: str) -> dict:
+    """The owner has read a forked course's code parts: study_check may run them."""
+    spec = load(course)
+    parts = [(q["id"], i) for q in spec["questions"] for i, p in enumerate(q.get("parts") or [], 1)
+             if isinstance(p, dict) and p.get("kind") == "code"]
+    was = spec.pop("code_from_fork", None)
+    if was:
+        save(course, spec)
+    return {"course": course, "code_parts": [f"{q} part {i}" for q, i in parts],
+            "trusted": bool(was), "note": "study_check, study_apply and study_publish now run these on this computer."
+            if was else "Nothing to do: this course's code parts were not waiting on a review."}
+
+
 def _diagram_id(course: str, local: str) -> str:
     local = local.removeprefix(course + "-")
     if not LOCAL_RE.fullmatch(local):
         raise ValueError(f"diagram id '{local}' must be lowercase words joined by '-'.")
     return f"{course}-{local}"
+
+
+def background(course: str, symbols: list) -> dict:
+    """Detected code/maths symbols the course's audience already knows
+    (`builtin.zip`, `math.sum`): exempt from taught-before-used. Replaces the list."""
+    spec = load(course)
+    _terms(spec)["background"] = sorted({str(s).strip() for s in symbols if str(s).strip()})
+    save(course, spec)
+    return {"background": spec["terms"]["background"], "next_step": "study_check."}
 
 
 def remove(course: str, kind: str, item: str) -> dict:
@@ -308,6 +392,8 @@ def remove(course: str, kind: str, item: str) -> dict:
         raise ValueError(f"No {kind} '{full}'.")
     if kind == "concept":
         spec["passages"] = [x for x in spec["passages"] if not x["id"].startswith(full + ".p")]
+        if spec.get("terms"):
+            _terms(spec)["terms"].pop(full, None)
     if kind == "diagram":
         spec["questions"] = [q for q in spec["questions"] if q.get("diagram") != full or q["format"] != "label"]
     save(course, spec)

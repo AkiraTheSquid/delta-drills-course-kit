@@ -1,5 +1,5 @@
 {
- "about": "Every question-quality rule a contributed Study course is held to (question_quality.py). study_check (MCP + CLI), the server's publish and the course watch.py all load THIS file, so a rule added here is enforced everywhere. `enforces` is what the rule guarantees in plain words: the complaint hook (~/.claude/hooks/question_complaints.py) asks Jev whether it covers each of Seth's complaints about questions. `from` = the complaints it answers. kind code = checked in question_quality._CODE; kind jev = one Jev noul per question, the question FAILS when p(true) >= threshold (fail_if true) or p(true) < threshold (fail_if false).",
+ "about": "Every question-quality rule a contributed Study course is held to (question_quality.py). study_check (MCP + CLI), the server's publish and the course watch.py all load THIS file, so a rule added here is enforced everywhere. `enforces` is what the rule guarantees in plain words: the complaint hook (~/.claude/hooks/question_complaints.py) asks Jev whether it covers each of Seth's complaints about questions. `from` = the complaints it answers. kind code = checked in question_quality._CODE; kind jev = one Jev noul per question, the question FAILS when p(true) >= threshold (fail_if true) or p(true) < threshold (fail_if false). check template/scaffold = course-scope code rules: the question is judged against every question of its course (question_quality._COURSE). A jev rule with `parts: true` sees the question's string parts and applies only to questions that have them. Per COURSE (question_rules_courses.py/.json, not shipped in the public kit): `exempt` = whole courses a rule does not hold, each with its reason; `baseline` = the questions that failed a rule when it landed, shrink-only (a baselined failure is a warning; one that passes or is gone is an error until removed).",
  "rules": [
   {
    "id": "no-flashcard-format",
@@ -150,6 +150,7 @@
   {
    "id": "one-ask",
    "kind": "jev",
+   "skip_parts": true,
    "formats": [
     "free"
    ],
@@ -162,6 +163,122 @@
    "message": "bundles several independent questions. Split it, or list them as `parts` (asked one per turn).",
    "from": [
     "C2026-10-18-multi-ask"
+   ]
+  },
+  {
+   "id": "no-template",
+   "kind": "code",
+   "check": "template",
+   "formats": [
+    "free",
+    "mc"
+   ],
+   "min_questions": 3,
+   "max_shared": 0.5,
+   "alike": 0.6,
+   "enforces": "No stamped question chains: a question whose expectations or parts are mostly text repeated in three or more questions of its course (expectations verbatim; parts also when only the concept's name was swapped in, 60% alike by character trigrams) is refused, so every answer key and every step is written for its own mechanism, case and numbers instead of filled into a template. (A shared scenario across a case set is fine; the prompt is not compared.)",
+   "message": "its expectations or parts are mostly boilerplate shared with other questions of the course. Write what a complete answer to THIS question must say, and steps about its own mechanism, case or numbers.",
+   "from": [
+    "C2026-11-04-templated"
+   ]
+  },
+  {
+   "id": "scaffold-before-parts",
+   "kind": "code",
+   "check": "scaffold",
+   "formats": [
+    "free"
+   ],
+   "min_parts": 2,
+   "enforces": "A multi-part question sits on top of smaller steps: a free question with two or more parts needs at least one single-step question (no parts) on one of its concepts, so a learner meets the pieces before the synthesis.",
+   "message": "no single-step question leads up to this multi-part question. Add one or more smaller questions (no parts) on the same concept that each practise one of its steps.",
+   "from": [
+    "C2026-11-04-templated"
+   ]
+  },
+  {
+   "id": "generic-parts",
+   "kind": "jev",
+   "formats": [
+    "free"
+   ],
+   "fail_if": "true",
+   "threshold": 0.5,
+   "parts": true,
+   "ask": "This is one multi-part question from a study course, with its sub-questions (parts) asked one per turn. Judge only its parts. Are most of the parts generic steps that would fit almost any topic in the field (for example: state the research question, name the variable, choose a baseline, list a confound, describe the experiment, fill in a table) without naming this question's own mechanism, code, case or numbers, so that the same parts could be pasted under a different question unchanged?",
+   "true": "Yes: most parts are generic steps that would fit another question unchanged.",
+   "false": "No: the parts are about this question's own mechanism, case or numbers; each one could only belong here.",
+   "enforces": "Multi-part questions build up the specific case: Jev refuses a question whose parts are generic research steps (state the question, pick a baseline, name a confound) that could be pasted under any other question, instead of steps about its own mechanism, code or numbers.",
+   "message": "its parts are generic steps that would fit any question. Make each part about this case: the exact change, the specific quantity to compute or check, the prediction it turns on.",
+   "from": [
+    "C2026-11-04-templated"
+   ]
+  },
+  {
+   "id": "invented-results",
+   "kind": "jev",
+   "formats": [
+    "free",
+    "mc"
+   ],
+   "fail_if": "true",
+   "threshold": 0.7,
+   "passages": true,
+   "ask": "This is one question from a study course, with its reference answer, its expectations and the source passages its concept is taught from. Judge only this question. Does the question, its reference answer or its expectations present a specific empirical result as fact (a measured accuracy or score, an observed effect of a training run or experiment, 'the ablation showed', 'performance dropped by X') that is NOT stated in the source passages or the prompt itself? Values computed from quantities the prompt or passages give (constants in code, a formula, stated hyperparameters), and predictions clearly marked as hypotheses to be tested, are not this.",
+   "true": "Yes: it states an empirical result as fact that the passages and prompt do not give.",
+   "false": "No: every result it states comes from the passages or the prompt, is computed from given values, or is clearly a prediction.",
+   "enforces": "No invented results: Jev refuses a question, reference answer or expectation that states a measured outcome (an accuracy, an observed effect of a run, what an ablation 'showed') which the source passages and the prompt do not give; predictions must be marked as predictions.",
+   "message": "states an empirical result the sources do not give. Use only results in the passages, compute values from given quantities, or phrase it as a prediction to be tested.",
+   "from": [
+    "C2026-11-04-templated"
+   ]
+  },
+  {
+   "id": "step-shows-no-working",
+   "kind": "jev",
+   "formats": [
+    "staged"
+   ],
+   "fail_if": "true",
+   "threshold": 0.5,
+   "ask": "This is one step of a multi-step study question (fields: scenario, step prompt, answer). Judge only what the learner sees BEFORE answering this step: the scenario and the step prompt. Does it already show the working for this step (the formula with the given values substituted, an intermediate result, the rule or theorem to use, or a section or chapter label that points at the method), so the learner only has to do the last bit of arithmetic or copy a value?",
+   "true": "Yes: the step shows its own working, method or section label before the learner answers, leaving only arithmetic or lookup.",
+   "false": "No: the step shows only the quantity to find (for example E[xy] = [blank]) and the facts the learner needs; the learner chooses the method and works it out.",
+   "enforces": "Staged (multi-step) questions make the learner do each step: before answering, a step shows only the target quantity set equal to its blank plus the relevant givens, never the substituted formula, intermediate results, the rule to apply or a section/chapter tag. The worked solution (in display LaTeX), the named mistake and the section it came from appear only after the learner answers. Use inline dropdowns when the step solves for a value; multiple choice otherwise.",
+   "message": "the step shows its own working before the learner answers. Show only the quantity to find and the givens; move the formula, intermediate results and section labels into the step's solution.",
+   "from": [
+    "C2026-11-02-2",
+    "C2026-11-02-3"
+   ]
+  },
+  {
+   "id": "staged-steps",
+   "kind": "code",
+   "check": "staged",
+   "formats": [
+    "staged"
+   ],
+   "enforces": "Seth's staged-item decisions 1-5 (2026-11-02), enforced on every staged (multi-step) question: (1) a step that solves for a value is an inline dropdown (E[xy] = [blank]); a step that judges a statement or method is multiple choice (>= 3 options, one right); chosen per step, mixed inside one item. (2) Before answering, a step shows ONLY the quantity to find set equal to its blank plus the givens: never the substituted formula, intermediate results, the rule or method to use, or a section/chapter/concept tag (this code check refuses method and section words in the step; the Jev rule step-shows-no-working judges the rest). (3) Every wrong pick carries its named mistake, shown in red, the right pick in green. (4) After every step, right or wrong, a FULL worked solution: why the rule applies in words, then each move in display LaTeX ($$...$$); the mistake text stays after the step locks, and the solution links to the knowledge-graph node at that part. (5) Two tries then reveal; the item is one observation on one concept with first-try credit.",
+   "message": "the staged question breaks the step rules (SPEC_STAGED_ITEMS.md): fix the named step.",
+   "from": [
+    "C2026-11-02-3"
+   ]
+  },
+  {
+   "id": "conceptual-mc",
+   "kind": "jev",
+   "formats": [
+    "mc"
+   ],
+   "fail_if": "true",
+   "threshold": 0.5,
+   "ask": "This is one multiple-choice question from a study course (fields: prompt, options with the correct one marked, reference answer). Judge only this question, whatever subject it is in. Is it a CONCEPTUAL question, answered by reasoning alone with nothing to compute or derive (explain why something happens, predict or describe a consequence, compare two things, judge whether a claim, step or method is right, or recognise which idea or method applies), rather than a CALCULATION or DERIVATION question whose correct option is a definite result the learner must compute or derive (a number, an expression, the value of a quantity, or the outcome of applying a formula to given values)?",
+   "true": "Yes: it is conceptual; reasoning alone picks the right option and nothing has to be computed or derived.",
+   "false": "No: picking the right option requires computing or deriving a definite result (a number, an expression or a value) from given quantities.",
+   "enforces": "Conceptual questions are FREE ANSWER, never multiple choice (Seth, complaint C2026-11-08-1): Jev refuses any multiple-choice question that is conceptual (explain why, predict a consequence, compare, judge a claim or method, recognise which idea applies) and answerable by reasoning alone; multiple choice is only for calculation or derivation steps with a definite computed result. Judged per question, whatever the concept's kind (a maths course is not exempt). Staged multi-step items keep their own step rules. Exceptions are whole COURSES with a written reason (board-exam courses whose real exam is multiple choice), never single questions; questions that failed when the rule landed are a shrink-only baseline (question_rules_courses.json).",
+   "message": "a conceptual multiple-choice question: conceptual questions are free answer (C2026-11-08-1). Rewrite it as a free question (lead-in, reference answer, 3-6 expectations, the wrong options' reasons as misconceptions); keep multiple choice only for a step whose answer is computed or derived.",
+   "from": [
+    "C2026-11-08-1"
    ]
   }
  ]

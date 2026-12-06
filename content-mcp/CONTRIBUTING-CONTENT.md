@@ -33,6 +33,13 @@ Putting a Study course LIVE (`study_publish`) needs nothing either: the first
 publish makes a random owner id in `.content-mcp/publish-key`, so only your
 clone can replace or remove that course. Keep that file.
 
+**Draft sync is on.** After every tool that changes content, and after each
+`study_check`, the MCP sends Seth what was done plus the current draft
+`course.json`, under the same owner id; `progress_note` sends him a line on
+where things stand. It goes to an activity log on the server, never to a live
+course, so he can follow along and help. To turn it off: create
+`.content-mcp/activity-off`, or set `DELTA_DRILLS_ACTIVITY=off`.
+
 ## 3. Ask for what you want
 
 The point of the MCP is that you describe the change and Claude Code makes it
@@ -55,14 +62,17 @@ Claude Code will use the tools below. You can also drive them yourself with
 ## The layers of content
 
 There are two kinds of course. A **code course** (Practice) is pages and drills
-the learner runs. A **Study course** is ideas, with free-answer, multiple-choice,
-flashcard and image-occlusion questions (see "Study courses" below).
+the learner runs. A **Study course** is ideas, with free-answer and
+multiple-choice questions (see "Study courses" below). No flashcards in either
+unless the user explicitly asks for them: don't suggest card/label (image-occlusion)
+formats or recall questions, and when asked, say first that they train recall rather
+than reasoning. `study_check` rejects them until the course owner exempts the course.
 
 | Layer | What it is | Tools |
 |---|---|---|
 | **Courses** | A folder under `lessons/` and its units (rows in the registry) | `course_list`, `course_create`, `course_add_unit` |
 | **Images** | Pictures in a course: PNG/JPEG/GIF/WebP, alt text required, no SVG | `image_add` (returns the markdown to paste), `image_list`, `image_remove` |
-| **Pages** | One markdown file per concept, four rungs: Lesson → Faded → Solo → Integrated | `lesson_list`, `lesson_read`, `lesson_outline`, `lesson_edit`, `lesson_write`, `lesson_create` |
+| **Pages** | One markdown file per concept, three rungs: Lesson → Solo → Integrated (Faded is retired: never write faded drills) | `lesson_list`, `lesson_read`, `lesson_outline`, `lesson_edit`, `lesson_write`, `lesson_create` |
 | **Graph** | `kc_registry.json` — the concepts, their prerequisites, and the teaching order | `graph_list`, `graph_read`, `graph_add_kc`, `graph_update_kc` |
 | **Drills** | The question bank the app actually serves | `drill_search`, `drill_read`, `drill_add`, `drill_update`, `drill_tag`, `drill_retire` |
 | **Atoms** | The mastery graph a correct answer moves. Every drill needs one (`atom_tag_missing` otherwise) | `atom_list`, `atom_add`, `drill_tag` (or `atoms=` on `drill_add`) |
@@ -82,36 +92,59 @@ Plus `pipeline_*` to check your work and `backup_*` to undo it.
 6. `lesson_create` for each page, listing those drill ids. For a math page, use `problems_add` too.
 7. `pipeline_check`, then `pipeline_watchers`.
 
-## Study courses: free answer, multiple choice, image occlusion
+## Study courses: free answer and multiple choice
 
 Needs only `pydantic` and `Pillow` in the content python (`.venv`), no torch.
+
+🔴 **Every new course follows the course recipe** (`study_design_guide` returns it
+with every field). The MCP refuses `study_concept_add` until steps 3-5 below are
+recorded and `study_question_add` until the concept has its node record;
+`study_check` and the server's publish refuse a course whose record is
+incomplete. Record real decisions only: never invent an interview, a pilot or a
+rejected idea.
 
 1. `study_course_create`: the id, the title and the sections (the colour-coded parts).
 2. `study_source_add`: the text the course quotes. Use your own notes or openly
    licensed text, and state the license. The course kit is public.
-3. `study_concept_add`, one per idea. Give it a `definition` and two or more
+3. `study_design_set section='scope'`: the focus question (a performance in an
+   unfamiliar situation), audience, outcomes, which part of each source is in
+   scope, what learners already know, what is left out.
+4. `study_design_set section='directness'`: **scope from the end task backward,
+   not from the source's headings.** Name the end task, what you counted, and
+   each thing it demands with how often it occurs. Leave out every concept no
+   demand needs; order concepts by that frequency. For a coding course, write
+   or get the target code first and count its functions (`basis: target-code`).
+5. `study_design_set section='candidates'` (keep / split / merge / defer /
+   assume for every idea in the sources) and `section='nodes'` (per concept:
+   mastery claim, split test, the error it diagnoses, the teaching that error
+   needs). Put each concept in directness `serves`. Show the user the concept
+   list with its prerequisites before writing concepts.
+6. `study_concept_add`, one per idea, prerequisites first. Give it a `definition` and two or more
    `constraints` (things a right answer must say). Its `passages` are
    `{source, text}` with the text copied **exactly** from that source.
-4. `study_question_add`. `free` questions are graded by a model against the
-   `reference`. `mc` has three or more options, one of them correct. `card` is a
-   typed flashcard with other accepted spellings in `answers`. Each concept needs
-   a `content` question, and a conceptual one also needs an `evaluative`
-   question (judge or explain a claim).
-5. `study_diagram_add` for image occlusion: the picture, `labels`, and one pixel
-   box `[x0, y0, x1, y1]` per label. It writes one card per box. Then run
-   `study_diagram_preview` and **look at the PNG it returns**. It shows a
-   coordinate grid and the numbered boxes. Fix any box that misses its label
-   with `study_diagram_update`.
-6. `study_check` until it says `ok`. It merges the course into a copy of the
+7. `study_question_add`. `free` questions are graded by a model against the
+   `reference`. `mc` has three or more options, one of them correct. No `card`
+   or label formats unless the user asked for flashcards (see above). Read `study_rules` first;
+   each question sets up a new case (predict, apply, compare, diagnose a flawed
+   explanation) rather than asking for a fact. Each concept needs a `content`
+   question, and a conceptual one also needs an `evaluative` question (judge or
+   explain a claim). Per concept: two or more `direct` questions on it alone
+   and one `transfer` question (a changed situation), each recorded with
+   `study_design_set section='evidence'`.
+8. `study_design_set section='dependencies'` for every prerequisite (why, what
+   the learner cannot do without it, the question that shows it) and
+   `section='semantic_links'` for contrasts, causes and evidence relations,
+   which are not prerequisites. Then `section='revision'`, status `unpiloted`.
+9. `study_check` until it says `ok`. It merges the course into a copy of the
    app's Study pack and runs the app's own rules on it.
-7. `study_publish`: it is live on deltadrills.com within seconds (the server
+10. `study_publish`: it is live on deltadrills.com within seconds (the server
    re-checks it against every course, private ones included). Republish after
    any change; `study_unpublish` takes it down; `study_publish_status` says
    what is live. No key needed: your clone's owner id is made on the first
    publish (`.content-mcp/publish-key`). In the private repo,
    `study_apply` + a deploy still works for a course that should ship in the
    image.
-8. Later changes: edit and `study_publish` again from the same clone. To build
+11. Later changes: edit and `study_publish` again from the same clone. To build
    on someone else's course, `study_fork source=<id> new=<your id>` copies it
    to a new id (`live=true` for a public course published on deltadrills.com);
    the original is untouched. A source whose license is No-Derivatives must

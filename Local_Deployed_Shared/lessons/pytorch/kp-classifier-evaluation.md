@@ -7,48 +7,117 @@ supporting: ['tensor.stable-probabilities', 'tensor.indexed-selection', 'torch.a
 previews: []
 faded: [1045, 1046, 1047, 1048]
 guided: []
-independent: [1049, 1050, 1051, 1052, 1053, 1054, 1083, 1084, 1085]
+independent: [1049, 1052, 1051, 1053, 1083, 1050, 1054, 1084, 1085]
 integrated: [1055, 1056, 1057, 1694, 1695, 1696, 1697]
 ---
 
 ## Concept: Predictions and labels meet example by example
 
-A classifier emits one row of scores per example, one score per class, shape `(b, c)`. Its prediction for an example is the class with the largest score in that row, `x.argmax(dim=1)`, which reduces the class axis and returns one index per example, shape `(b,)`. The labels `y` are also `(b,)` integers, so `pred == y` compares each example with its own label and gives a Boolean per example. Accuracy is the fraction of `True`: convert to float and take the mean.
+A classifier emits one row of scores per example, one score per class: shape `(b, c)`. To grade it we need, for each example, one prediction to set against one label. Every question in this lesson is answered per example first and reduced last.
 
-The reason everything is done per example first is that accuracy counts examples, not scores. Averaging the scores, or comparing the whole score matrix with the labels, answers a different question. The reason to convert Booleans to float before `mean` is that a Boolean tensor has no mean; `to(t.float32)` turns `True` into `1.` and `False` into `0.`, so the mean is the fraction correct. When two classes tie for the largest score, `argmax` returns the first, which is a convention to know about rather than a fact about the model.
+The prediction for an example is the class with the largest score in its row. `x.argmax(dim=1)` reduces the class axis and returns one index per example, shape `(b,)`. When two classes tie for the largest score, `argmax` returns the first; that is a convention, not a fact about the model.
 
 ```python
 import torch as t
-x=t.tensor([[2.,5.],[4.,1.]])
-y=t.tensor([1,1])
+x=t.tensor([[2.,5.],[4.,1.],[3.,3.]])
 pred=x.argmax(dim=1)
-print(pred, pred==y)
+print(pred)
 # Hidden checks
-assert pred.tolist()==[1,0] and (pred==y).tolist()==[True,False]
+assert pred.tolist()==[1,0,0]
 ```
 
-## Worked example
-
-Three examples, three classes. We take the prediction per row, compare with the labels, and turn the matches into an accuracy. The middle example is wrong — its largest score is in column 2 but its label is 0.
+The labels `y` are also `(b,)` integers, so `pred == y` lines each example up with its own label and gives one Boolean per example.
 
 ```python
-import torch as t
-x=t.tensor([[9.,1.,0.],[1.,2.,7.],[0.,6.,5.]])
-y=t.tensor([0,0,1])
-hits=x.argmax(dim=1)==y
+y=t.tensor([1,1,1])
+hits=pred==y
 print(hits)
 # Hidden checks
-assert hits.tolist()==[True,False,True]
+assert hits.tolist()==[True,False,False]
 ```
 
-Two of three matches is an accuracy of two thirds. The float conversion is what makes `mean` legal on the Boolean result.
+Counting the correct examples is a sum of Booleans: each `True` counts `1`. Accuracy is the FRACTION correct, a mean, and a Boolean tensor has no mean; `to(t.float32)` turns `True` into `1.` and `False` into `0.` first.
 
 ```python
-accuracy=hits.to(t.float32).mean()
-print(accuracy)
+print(hits.sum())
+print(hits.to(t.float32).mean())
 # Hidden checks
-assert t.allclose(accuracy,t.tensor(2/3))
+assert hits.sum().item()==1
+assert t.allclose(hits.to(t.float32).mean(),t.tensor(1/3))
 ```
+
+The examples that were missed are the positions where `hits` is `False`. `~hits` flips every Boolean, and a Boolean mask on `t.arange(b)` keeps the positions where the mask is `True`.
+
+```python
+print(t.arange(3)[~hits])
+# Hidden checks
+assert t.arange(3)[~hits].tolist()==[1,2]
+```
+
+How many examples carry each label is a question about `y` alone. Compare `y` as a column with every class number `0, …, c-1` as a row: a `(b, c)` table with one `True` per example. Summing down `dim=0` counts each class.
+
+```python
+print((y[:,None]==t.arange(2)).sum(dim=0))
+# Hidden checks
+assert (y[:,None]==t.arange(2)).sum(dim=0).tolist()==[0,3]
+```
+
+## Worked example: Scoring a batch of predictions against its labels
+
+The problem: four examples, three classes, labels `y = [0, 2, 2, 0]`. Find each prediction, which examples were right, how many and what fraction, the positions of the misses, and how many examples carry each label.
+
+The idea that applies: predict per row with `argmax`, compare per example, reduce last. Map the givens: `b = 4` rows, `c = 3` classes, so the predictions and the hits are `(4,)` and the label counts are `(3,)`.
+
+The predictions. Row `1` has a tie between classes `1` and `2`; `argmax` takes class `1`.
+
+```python
+import torch as t
+x=t.tensor([[4.,1.,0.],[0.,2.,2.],
+            [1.,1.,5.],[2.,6.,1.]])
+y=t.tensor([0,2,2,0])
+pred=x.argmax(dim=1)
+print(pred)
+# Hidden checks
+assert pred.tolist()==[0,1,2,1]
+```
+
+Each prediction against its own label.
+
+```python
+hits=pred==y
+print(hits)
+# Hidden checks
+assert hits.tolist()==[True,False,True,False]
+```
+
+Two correct out of four: a count of `2` and an accuracy of `0.5`.
+
+```python
+print(hits.sum())
+print(hits.to(t.float32).mean())
+# Hidden checks
+assert hits.sum().item()==2
+assert hits.to(t.float32).mean().item()==.5
+```
+
+The misses are examples `1` and `3`.
+
+```python
+print(t.arange(4)[~hits])
+# Hidden checks
+assert t.arange(4)[~hits].tolist()==[1,3]
+```
+
+Label counts, one per class `0, 1, 2`. Class `1` is never a label, so its count is `0`; the number of classes comes from the score matrix, `x.shape[1]`, not from the labels.
+
+```python
+c=x.shape[1]
+print((y[:,None]==t.arange(c)).sum(dim=0))
+# Hidden checks
+assert (y[:,None]==t.arange(c)).sum(dim=0).tolist()==[2,0,2]
+```
+
+The model is right on examples `0` and `2`, accuracy `0.5`; the labels split `2, 0, 2` across the three classes.
 
 ## Faded practice
 
@@ -88,9 +157,9 @@ def solve(x,y):
 
 ## Concept: Loss asks how much belief reached the true class
 
-Accuracy is blind to confidence: a prediction that was barely right and one that was certain count the same. Cross-entropy measures the probability the model assigned to the *true* class, on a log scale, negated: `-log p[true]`. A confident correct prediction has `p[true]` near one and loss near zero; a confident wrong one has `p[true]` near zero and a large loss. The computation is log-softmax of each row (score minus the row's log-sum-exp, with the maximum subtracted first for stability), then pick the entry at the true class with paired indexing `l[t.arange(b), y]`, then negate.
+Accuracy is blind to confidence: a prediction that was barely right and one that was certain count the same. Cross-entropy measures the probability the model gave the TRUE class, on a log scale, negated: `-log p[true]`. A confident right answer has `p[true]` near `1` and loss near `0`; a confident wrong one has `p[true]` near `0` and a large loss.
 
-The reason to stay in log space is the one from the stable-probabilities lesson: a tiny probability underflows to zero and its log becomes infinite, while the log-probability itself is a finite, ordinary number. The reason to keep one loss per example until the end is that the reduction is a separate decision — the mean over a batch for training, or a sum divided by the total example count when combining batches of unequal size, because averaging per-batch averages would let a small batch count as much as a large one.
+Step one is the log-probabilities of every row, computed the stable way from the previous lesson: shift by the row maximum, then subtract the log-sum-exp.
 
 ```python
 import torch as t
@@ -98,20 +167,52 @@ x=t.tensor([[0.,0.],[0.,-9.]])
 y=t.tensor([0,1])
 z=x-x.max(dim=1,keepdim=True)[0]
 l=z-z.exp().sum(dim=1,keepdim=True).log()
+print(l)
+# Hidden checks
+assert t.allclose(l,t.log_softmax(x,dim=1))
+```
+
+Step two picks each example's true-class entry with paired indexing, `l[t.arange(b), y]`, and negates it. One loss per example, shape `(b,)`.
+
+```python
 loss=-l[t.arange(2),y]
 print(loss)
 # Hidden checks
 assert t.allclose(loss,t.nn.functional.cross_entropy(x,y,reduction="none"))
 ```
 
-## Worked example
+The reduction is a separate, last decision: the mean over the batch for training. Combining batches of unequal size needs the summed loss divided by the total count, because averaging per-batch means lets a small batch count as much as a large one.
 
-We compute the loss for two examples whose true class is `0` in both cases. In the first row class `0` has the higher score, in the second it has the lower, so the second loss must be larger. Start with the log-probabilities.
+```python
+print(loss.mean())
+print(loss.sum()/len(y))
+# Hidden checks
+assert t.allclose(loss.mean(),loss.sum()/2)
+```
+
+A yardstick: a model that knows nothing gives every one of the `c` classes probability `1/c`, so its loss on every example is `-log(1/c) = log(c)`. A loss above `log(c)` is worse than guessing.
+
+```python
+u=t.zeros(1,3)
+print(-t.log_softmax(u,dim=1)[0,0])
+print(t.tensor(3.).log())
+# Hidden checks
+assert t.allclose(-t.log_softmax(u,dim=1)[0,0],t.tensor(3.).log())
+```
+
+## Worked example: Computing each example's cross-entropy and reading it
+
+The problem: the same four examples, `x` with labels `y = [0, 2, 2, 0]`. Find each example's log-probability and probability of its true class, its cross-entropy, the mean loss, how far each true-class score falls below its row's best, the summed loss on the examples it got right, and each loss measured against guessing.
+
+The idea: log-probabilities per row, paired pick of the true class, negate, reduce last. Map the givens: `b = 4`, `c = 3`, so every per-example answer is `(4,)` and the guessing loss is `log(3)`.
+
+Log-probabilities of every row, the stable way.
 
 ```python
 import torch as t
-x=t.tensor([[3.,1.],[1.,3.]])
-y=t.tensor([0,0])
+x=t.tensor([[4.,1.,0.],[0.,2.,2.],
+            [1.,1.,5.],[2.,6.,1.]])
+y=t.tensor([0,2,2,0])
 z=x-x.max(dim=1,keepdim=True)[0]
 l=z-z.exp().sum(dim=1,keepdim=True).log()
 print(l)
@@ -119,14 +220,53 @@ print(l)
 assert t.allclose(l,t.log_softmax(x,dim=1))
 ```
 
-Paired indexing pulls out each example's own true-class entry; negating turns log-probabilities into losses. The two rows are mirror images, so the two losses are `-log(p)` and `-log(1-p)` for the same `p`.
+Each example's own true-class entry, then its probability. Example `3` gave its label under `2%`.
 
 ```python
-loss=-l[t.arange(2),y]
-print(loss)
+tl=l[t.arange(4),y]
+print(tl)
+print(tl.exp())
 # Hidden checks
-assert t.allclose(loss,t.tensor([.1269,2.1269]),atol=1e-3)
+assert t.allclose(tl.exp(),t.tensor([.9362,.4683,.9647,.0179]),atol=1e-4)
 ```
+
+Negate for the losses, then take the mean.
+
+```python
+loss=-tl
+print(loss)
+print(loss.mean())
+# Hidden checks
+assert t.allclose(loss.mean(),t.tensor(1.2213),atol=1e-4)
+```
+
+The gap of each true-class score below its row's best needs no probabilities: the row maximum minus the paired pick from `x`. Example `1` has gap `0` yet was missed: its true class tied for the best and lost the tie.
+
+```python
+gap=x.max(dim=1)[0]-x[t.arange(4),y]
+print(gap)
+# Hidden checks
+assert gap.tolist()==[0.,0.,0.,4.]
+```
+
+The summed loss on the correct examples: the hits from the last example as a mask on `loss`.
+
+```python
+hits=x.argmax(dim=1)==y
+print(loss[hits].sum())
+# Hidden checks
+assert t.allclose(loss[hits].sum(),t.tensor(.1019),atol=1e-4)
+```
+
+Against guessing: subtract `log(3)` from every loss. Only example `3` is worse than a uniform guess.
+
+```python
+print(loss-t.tensor(3.).log())
+# Hidden checks
+assert ((loss-t.tensor(3.).log())>0).tolist()==[False,False,False,True]
+```
+
+The losses are about `0.066, 0.759, 0.036, 4.025`, mean `1.221`; the two correct examples together cost only `0.102`, and example `3` alone is worse than guessing.
 
 ## Faded practice
 
@@ -170,31 +310,31 @@ def solve(x,y):
 ## Solo practice
 
 ### q1049
-Return the number of correct predictions, as a scalar tensor. x: logits (b,c), finite float; y: true class index per example (b,).
-
-### q1050
-Return the mean negative log probability of the true class, as a scalar tensor, without a built-in loss function. x: logits (b,c), finite float; y: true class index per example (b,).
-
-### q1051
-Return log probability of the true class for each example, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
+Return how many examples were predicted correctly, as a scalar tensor. The predicted class of row i is the index of its largest score (ties: the smaller index). x: logits (b,c), finite float; y: true class index per example (b,).
 
 ### q1052
-Return how far each true-class score falls below its row maximum, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
+Return, for each example i, the largest score in row i minus x[i, y[i]], shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
+
+### q1051
+Return log p[i, y[i]] for each example i, where p[i] is the softmax of row i, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
 
 ### q1053
-Return the batch indices of all misclassified examples, as a 1-D integer tensor. x: logits (b,c), finite float; y: true class index per example (b,).
-
-### q1054
-Return probabilities assigned to the true classes, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
+Return the positions i, in increasing order, where the predicted class differs from y[i], as a 1-D integer tensor. The predicted class of row i is the index of its largest score (ties: the smaller index). x: logits (b,c), finite float; y: true class index per example (b,).
 
 ### q1083
-Return numbers of examples belonging to each true class, shape (c,). x: logits (b,c), finite float; y: true class index per example (b,).
+Return how many examples have true class k, for each k = 0, ..., c-1, shape (c,). x: logits (b,c), finite float; y: true class index per example (b,).
+
+### q1050
+Return the mean over examples of -log p[i, y[i]], where p[i] is the softmax of row i, as a scalar tensor, without a built-in loss function. x: logits (b,c), finite float; y: true class index per example (b,).
+
+### q1054
+Return p[i, y[i]] for each example i, where p[i] is the softmax of row i, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
 
 ### q1084
-Return summed cross entropy on correctly classified examples, as a scalar tensor; zero if none. x: logits (b,c), finite float; y: true class index per example (b,).
+Return the sum of -log p[i, y[i]] over the correctly predicted examples i, where p[i] is the softmax of row i, as a scalar tensor; 0 if none. The predicted class of row i is the index of its largest score (ties: the smaller index). x: logits (b,c), finite float; y: true class index per example (b,).
 
 ### q1085
-Return the cross entropy above the uniform-prediction loss, one value per example, shape (b,). x: logits (b,c), finite float; y: true class index per example (b,).
+Return each example's cross entropy -log p[i, y[i]] minus log(c), the loss of a model that gives every class probability 1/c, shape (b,). p[i] is the softmax of row i. x: logits (b,c), finite float; y: true class index per example (b,).
 
 ## Integrated practice
 

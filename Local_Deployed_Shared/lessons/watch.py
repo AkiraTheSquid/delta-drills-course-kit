@@ -168,12 +168,9 @@ def _bank_ids():
 
 def check_the_exercise_map_is_servable():
     """Every entry in arena_exercise_kcs.json must resolve end to end: the KC
-    exists, every variant/original is a bank question whose q-matrix targets
-    that KC, the notebook JSON exists, and the key (an ARENA `def fn` or a
-    `(N)` heading tag) is present in that notebook's cells — otherwise
-    exercise-session.js finds nothing to decorate and the button is silently
-    absent."""
-    import re
+    exists and every variant/original is a bank question whose q-matrix
+    targets that KC (the backend's arena_plan / kc_evidence / diagnostic and
+    the concept graph read this map)."""
     registry = _read('kc_registry.json')
     qmatrix = _read('qmatrix_tags.json')
     ids = {kc['id'] for kc in registry['kcs']}
@@ -183,21 +180,10 @@ def check_the_exercise_map_is_servable():
     for nb, table in exmap.items():
         if nb.startswith('_'):
             continue
-        nb_path = os.path.join(_DIR, 'notebooks', f'arena-{nb}.json')
-        if not os.path.exists(nb_path):
-            problems.append(f'{nb}: notebooks/arena-{nb}.json missing')
-            continue
-        with open(nb_path, encoding='utf-8') as fh:
-            cells = json.load(fh)['cells']
-        src = '\n'.join(c.get('src', '') for c in cells)
-        defs = set(re.findall(r'^(?:def|class)\s+([A-Za-z_]\w*)\s*[(:]', src, re.M))
-        tags = set(re.findall(r'^\s*(?:#+\s*)?(\(\w{1,3}\))\s', src, re.M))
         for key, ex in table.items():
             where = f'{nb}/{key}'
             if ex.get('kc') not in ids:
                 problems.append(f'{where}: kc {ex.get("kc")!r} not in kc_registry.json')
-            if key not in defs and key not in tags:
-                problems.append(f'{where}: key not found as `def {key}(` or heading tag in arena-{nb}.json')
             qids = list(ex.get('variants') or [])
             if ex.get('original') is not None:
                 qids.append(ex['original'])
@@ -228,28 +214,9 @@ def check_the_glossary_points_at_live_kcs():
 
 
 # Standalone courses shipped WITHOUT lesson pages (Seth, 2026-09-25: LeetCode
-# Patterns is drills only). No page means no notebook and no compiled KP; the
+# Patterns is drills only). No page means no compiled KP; the
 # drills and the q-matrix are still checked like every other KC's.
 LESSONLESS_LESSONS = {"lc-1"}
-
-
-def check_every_lesson_has_a_notebook():
-    """Every lesson in kc_registry.json must be in lessons/colab_notebooks.json
-    and have its web notebook under lessons/notebooks/ — es-1 shipped without
-    one on 2026-09-06 and the Colab link 404ed."""
-    registry = _read('kc_registry.json')
-    manifest = _read('colab_notebooks.json')
-    published = {l['id'] for l in manifest['lessons']}
-    missing = []
-    for lesson in registry['lessons']:
-        lid = lesson['id']
-        if lid in LESSONLESS_LESSONS:
-            continue
-        if lid not in published:
-            missing.append(f'{lid}: not in colab_notebooks.json (run scripts/generate_colab_notebooks.py)')
-        if not os.path.exists(os.path.join(_DIR, 'notebooks', f'{lid}.json')):
-            missing.append(f'{lid}: notebooks/{lid}.json missing (run scripts/compile_web_notebooks.py)')
-    assert not missing, 'lessons without a notebook:\n  ' + '\n  '.join(missing)
 
 
 def check_every_kc_is_teachable():
@@ -351,8 +318,7 @@ if __name__ == '__main__':
               check_every_math_problem_is_verified,
               check_the_exercise_map_is_servable,
               check_the_glossary_points_at_live_kcs,
-              check_every_lesson_has_a_notebook,
-              check_every_kc_is_teachable,
+                            check_every_kc_is_teachable,
               check_every_problem_api_is_taught_before_serving,
               check_the_placement_clock_covers_every_concept] + _CONTENT_GUARDS
     for fn in checks:

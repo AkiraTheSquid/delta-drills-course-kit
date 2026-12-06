@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT_SECONDS = 20
 
-TORCH_COLAB_MESSAGE = "This drill uses PyTorch, which the in-app sandbox can't run. Open it in Colab (use Show Answer / the solution notebook), complete it there, then self-rate your result."
+TORCH_UNAVAILABLE_MESSAGE = "This drill uses PyTorch, which this server can't run right now, so it can't be graded. Skip it and come back later."
 
 # --- warm torch fork runner ---------------------------------------------------
 # A cold `import torch` per submission (the subprocess path) costs seconds on a
@@ -55,7 +55,7 @@ def preload_torch() -> bool:
         logger.info("torch preloaded for fork runner (%s)", torch.__version__)
     except Exception as exc:
         _torch_preloaded = False
-        logger.warning("torch preload failed — torch drills stay Colab-only: %s", exc)
+        logger.warning("torch preload failed — torch drills cannot be graded: %s", exc)
     return _torch_preloaded
 
 
@@ -260,12 +260,12 @@ def run_code(code: str, timeout: int = DEFAULT_TIMEOUT_SECONDS) -> ExecutionResu
     Returns:
         ExecutionResult with stdout, stderr, and success flag.
     """
-    # Torch code: fork runner when torch is preloaded (milliseconds); honest
-    # Colab-routing refusal when it isn't (e.g. an env without torch).
+    # Torch code: fork runner when torch is preloaded (milliseconds); an honest
+    # refusal when it isn't (e.g. an env without torch).
     if code_uses_torch(code):
         if torch_available():
             return _run_code_forked(CODE_PREAMBLE + code, timeout=timeout)
-        return ExecutionResult(stdout="", stderr=TORCH_COLAB_MESSAGE, success=False)
+        return ExecutionResult(stdout="", stderr=TORCH_UNAVAILABLE_MESSAGE, success=False)
 
     full_code = CODE_PREAMBLE + code
 
@@ -370,7 +370,7 @@ import numpy as np
 def _delta_torch_tensor(value):
     # torch only if the question already imported it — numpy questions must
     # not pay the torch import. Guests never reach here for torch questions
-    # (Pyodide has no torch; they get Colab routing), so backend-only is fine.
+    # (Pyodide has no torch; they are told to sign in), so backend-only is fine.
     _torch = sys.modules.get("torch")
     return _torch is not None and isinstance(value, _torch.Tensor)
 

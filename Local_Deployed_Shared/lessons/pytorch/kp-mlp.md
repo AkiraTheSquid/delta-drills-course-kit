@@ -7,15 +7,15 @@ supporting: ['cnn.linear-layer', 'torch.reshape-flatten', 'tensor.classifier-eva
 previews: []
 faded: [1201, 1202, 1203, 1204]
 guided: []
-independent: [1205, 1206, 1207, 1208, 1209, 1210, 1211, 1212, 1213]
+independent: [1207, 1206, 1208, 1205, 1209, 1213, 1211, 1210, 1212]
 integrated: [1214, 1215, 1216]
 ---
 
 ## Concept: Flatten each image, not the batch
 
-An MLP reads a vector of features per example, but an image arrives as `(channels, height, width)`. The first step is to flatten each image into one vector while keeping examples apart: `x.reshape(x.shape[0], -1)` keeps the batch axis and merges everything after it into a single feature axis of length `channels * height * width`. The `-1` asks reshape to work out that length. The first weight matrix then has shape `(hidden, pixels)`, with `pixels` equal to the number of values in one image, and the hidden pre-activations are `flat @ w1.T + b1`, shape `(batch, hidden)`.
+An MLP reads one vector of features per example, but an image arrives as `(channels, height, width)`. So the first step turns each image into one vector, keeping examples apart.
 
-The reason to keep axis `0` is that the batch is not part of any image; flattening it too would glue neighbouring examples into one long vector and make the layer's input width depend on the batch size. The reason the flattening order does not matter for correctness is that the first layer learns a weight per feature position — whatever order the pixels arrive in, it is the same order every time.
+`x.reshape(x.shape[0], -1)` keeps axis `0`, the batch, and merges everything after it into one feature axis. `-1` tells reshape to work out that length: `channels · height · width`, every value in one image.
 
 ```python
 import torch as t
@@ -26,27 +26,53 @@ print(flat)
 assert flat.tolist()==[[0.,1.,2.,3.,4.,5.],[6.,7.,8.,9.,10.,11.]]
 ```
 
-## Worked example
+Keep axis `0`. `x.reshape(-1)` would glue the images into one long vector, and the layer's input width would depend on the batch size.
 
-We flatten a batch of three one-channel `2×2` images and feed them to a first layer with five hidden units. Each image has four values, so `pixels = 4` and the weight is `(5, 4)`. Predict the flattened shape before running.
+```python
+print(x.reshape(-1).shape, flat.shape)
+# Hidden checks
+assert x.reshape(-1).shape==(12,) and flat.shape==(2,6)
+```
+
+The first layer is then an ordinary linear layer on `(batch, pixels)`: weight `(hidden, pixels)`, bias `(hidden,)`, output `(batch, hidden)`. Pixel order does not matter, since the layer learns one weight per position and the order is the same every time.
+
+```python
+w1=t.ones(4,6)
+b1=t.zeros(4)
+print((flat@w1.T+b1).shape)
+# Hidden checks
+assert (flat@w1.T+b1).shape==(2,4)
+```
+
+## Worked example: Flattening two-channel images into a first layer
+
+The problem: two images, each with `2` channels of `1 × 2` pixels. Three hidden units: unit `0` adds pixel values `0` and `2`, unit `1` is value `1` minus value `3`, unit `2` is value `0` minus value `2`, with biases `[-1, 2, 1]`. Find the flattened batch and the hidden pre-activations.
+
+The idea: flatten per image, then one affine map. Map the givens: `pixels = 2 · 1 · 2 = 4`, so `w1` is `(3, 4)`.
 
 ```python
 import torch as t
-x=t.ones(3,1,2,2); w1=t.ones(5,4)
-flat=x.reshape(3,-1)
-print(flat.shape)
+x=t.tensor([[[[1.,0.]],[[2.,1.]]],
+            [[[0.,1.]],[[0.,3.]]]])
+flat=x.reshape(x.shape[0],-1)
+print(x.shape, flat)
 # Hidden checks
-assert flat.shape==(3,4)
+assert flat.tolist()==[[1.,0.,2.,1.],[0.,1.,0.,3.]]
 ```
 
-The product keeps the batch of three and produces five hidden values per image. Every input was `1` and every weight was `1`, so each hidden value is the sum of four ones.
+Channel `0`'s pixels come first, then channel `1`'s: row-major order.
 
 ```python
-h=flat@w1.T
-print(h.shape, h[0])
+w1=t.tensor([[1.,0.,1.,0.],[0.,1.,0.,-1.],
+             [1.,0.,-1.,0.]])
+b1=t.tensor([-1.,2.,1.])
+pre=flat@w1.T+b1
+print(pre)
 # Hidden checks
-assert h.shape==(3,5) and h[0].tolist()==[4.,4.,4.,4.,4.]
+assert pre.tolist()==[[2.,1.,0.],[-1.,0.,1.]]
 ```
+
+Image `0`: unit `0` is `1 + 2 - 1 = 2`. Image `1`: unit `1` is `1 - 3 + 2 = 0`. The pre-activations are `(2, 3)`: one row per image, one column per hidden unit.
 
 ## Faded practice
 
@@ -86,42 +112,141 @@ def solve(x,w1,b1):
 
 ## Concept: A nonlinearity between the layers makes a new representation
 
-Two linear layers in a row, `w2 @ (w1 @ x)`, are together just one linear map, `(w2 @ w1) @ x`; stacking them adds parameters but no expressive power. An activation between them changes that. ReLU, `clamp(min=0)`, zeroes every negative hidden value, so different inputs switch different hidden units on and off and the second layer sees a different linear map in different regions of input space. The full forward is: flatten, first affine, ReLU, second affine.
-
-The reason the last layer has no activation is that its outputs are logits — unnormalized class scores that the loss function consumes directly. A ReLU there would forbid negative scores and a softmax there would double-normalize once the loss applied its own. So the hidden layer gets the nonlinearity and the output layer stays affine. Inspect the hidden activations when debugging: a unit that is zero for every example is a dead unit, and the shape `(batch, hidden)` tells you at once whether the flattening went right.
+Two linear layers in a row are one linear layer: `(x @ w1.T) @ w2.T = x @ (w2 @ w1).T`. Stacking adds parameters but no expressive power.
 
 ```python
 import torch as t
+x=t.tensor([[1.,2.]])
+w1=t.tensor([[1.,1.],[-1.,1.]])
+w2=t.tensor([[2.,1.]])
+print((x@w1.T)@w2.T, x@(w2@w1).T)
+# Hidden checks
+assert t.equal((x@w1.T)@w2.T,x@(w2@w1).T)
+```
+
+An activation between them breaks this. ReLU, `clamp(min=0)`, zeroes every negative hidden value, so different inputs switch different hidden units on and off, and the second layer sees a different linear map in different regions of input space.
+
+```python
 x=t.tensor([[-1.,2.],[3.,-2.]])
-w=t.tensor([[1.,1.],[-1.,1.]])
-h=(x@w.T).clamp(min=0)
+h=(x@w1.T).clamp(min=0)
 print(h)
 # Hidden checks
 assert h.tolist()==[[1.,3.],[1.,0.]]
 ```
 
-## Worked example
+The full forward: flatten, first affine, ReLU, second affine. The output layer has NO activation: its outputs are logits, raw class scores, and the loss turns them into probabilities itself.
 
-We finish the network on those hidden activations: a second layer with two outputs turns `(batch, hidden)` into `(batch, classes)`. Note that the zeroed hidden unit in the second row contributes nothing, whichever weight multiplies it.
+Logits are read along the class axis, `dim=1`: `argmax` is the prediction; the stable softmax (shift by the row maximum, exponentiate, divide by the row total) gives probabilities.
+
+```python
+logits=t.tensor([[2.,0.],[1.,3.]])
+z=logits-logits.max(dim=1,keepdim=True)[0]
+print(logits.argmax(dim=1))
+print(z.exp()/z.exp().sum(dim=1,keepdim=True))
+# Hidden checks
+assert logits.argmax(dim=1).tolist()==[0,1]
+```
+
+Hidden activations are read along the batch axis or per example: a unit at `0` for every example is dead; `(h > 0).sum(dim=1)` counts how many units each example switches on.
+
+## Worked example: Running the full network and probing its hidden units
+
+The problem: the images and first layer from the last example, then a head with `w2 = [[1, -1, 2], [0, 2, 1]]` and `b2 = [1, 0]`. Find the hidden activations, their mean over the batch, the active count per example, the logits, their batch mean, the predictions, the probabilities, the logits with hidden unit `0` silenced, hidden unit `0`'s contribution to each logit, the change from removing ReLU, and the logits relative to class `0`.
+
+The idea: flatten, affine, ReLU, affine; every question is one edit or one reduction. Map the givens: `b = 2`, `pixels = 4`, `hidden = 3`, `classes = 2`.
 
 ```python
 import torch as t
-h=t.tensor([[1.,3.],[1.,0.]])
-w2=t.tensor([[1.,-1.],[2.,1.]])
-logits=h@w2.T
-print(logits)
+x=t.tensor([[[[1.,0.]],[[2.,1.]]],
+            [[[0.,1.]],[[0.,3.]]]])
+w1=t.tensor([[1.,0.,1.,0.],[0.,1.,0.,-1.],
+             [1.,0.,-1.,0.]])
+b1=t.tensor([-1.,2.,1.])
+w2=t.tensor([[1.,-1.,2.],[0.,2.,1.]])
+b2=t.tensor([1.,0.])
+flat=x.reshape(x.shape[0],-1)
+pre=flat@w1.T+b1
+h=pre.clamp(min=0)
+print(h)
 # Hidden checks
-assert logits.tolist()==[[-2.,5.],[1.,2.]]
+assert h.tolist()==[[2.,1.,0.],[0.,0.,1.]]
 ```
 
-Now the same head applied to the hidden values *before* ReLU, to see what the nonlinearity changed. The second row differs, because its negative hidden unit now leaks through.
+ReLU zeroed image `1`'s `-1`. Mean per hidden unit over the batch, and the number of active (positive) units per image.
 
 ```python
-raw=t.tensor([[1.,3.],[1.,-5.]])
-print(raw@w2.T)
+print(h.mean(dim=0))
+print((h>0).sum(dim=1))
 # Hidden checks
-assert (raw@w2.T).tolist()==[[-2.,5.],[6.,-3.]]
+assert h.mean(dim=0).tolist()==[1.,.5,.5]
+assert (h>0).sum(dim=1).tolist()==[2,1]
 ```
+
+Logits: image `0` is `2 - 1 + 0 + 1 = 2` and `0 + 2 + 0 + 0 = 2`.
+
+```python
+y=h@w2.T+b2
+print(y)
+# Hidden checks
+assert y.tolist()==[[2.,2.],[3.,1.]]
+```
+
+Batch mean of the logits, `dim=0`; predictions, `argmax(dim=1)`. Image `0` ties, and ties choose the first class.
+
+```python
+print(y.mean(dim=0))
+print(y.argmax(dim=1))
+# Hidden checks
+assert y.mean(dim=0).tolist()==[2.5,1.5]
+assert y.argmax(dim=1).tolist()==[0,0]
+```
+
+Probabilities by the stable softmax along the class axis. The tie gives `0.5` each.
+
+```python
+z=y-y.max(dim=1,keepdim=True)[0]
+p=z.exp()/z.exp().sum(dim=1,keepdim=True)
+print(p)
+# Hidden checks
+assert t.allclose(p,t.softmax(y,dim=1))
+```
+
+Silencing hidden unit `0`: copy `h`, set column `0` to zero, run the head. Image `0` loses `2` from class `0` and now predicts class `1`.
+
+```python
+hs=h.clone()
+hs[:,0]=0
+print(hs@w2.T+b2)
+# Hidden checks
+assert (hs@w2.T+b2).tolist()==[[0.,2.],[3.,1.]]
+```
+
+Unit `0`'s contribution to every logit, bias excluded: its activation `(b, 1)` times its column of `w2` lined up as `(1, classes)`.
+
+```python
+print(h[:,0,None]*w2[None,:,0])
+# Hidden checks
+assert (h[:,0,None]*w2[None,:,0]).tolist()==[[2.,0.],[0.,0.]]
+```
+
+Removing the nonlinearity: run the head on `pre` instead of `h`, and subtract the normal logits. Only image `1`, whose `-1` ReLU had zeroed, changes.
+
+```python
+plain=pre@w2.T+b2
+print(plain-y)
+# Hidden checks
+assert (plain-y).tolist()==[[0.,0.],[-1.,0.]]
+```
+
+Logits relative to each image's class-`0` score: subtract column `0`, kept as `(b, 1)`.
+
+```python
+print(y-y[:,0,None])
+# Hidden checks
+assert (y-y[:,0,None]).tolist()==[[0.,0.],[0.,-2.]]
+```
+
+The logits are `[[2, 2], [3, 1]]`: both images predict class `0`, image `0` by a tie. Silencing unit `0` flips image `0` to class `1`, and dropping ReLU changes only image `1`.
 
 ## Faded practice
 
@@ -166,32 +291,32 @@ def solve(x,w1,b1,w2,b2):
 
 ## Solo practice
 
-### q1205
-Return the logits of the two-layer image classifier averaged over the batch, shape (classes,). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
+### q1207
+Return mean hidden activation over the batch, shape (hidden,). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,). pixels is the number of values in one image.
 
 ### q1206
 Return predicted class indices, shape (b,); ties choose first. x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
 
-### q1207
-Return mean hidden activation over the batch, shape (hidden,). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,). pixels is the number of values in one image.
-
 ### q1208
 Return number of active hidden features per example, shape (b,); positive values are active. x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,). pixels is the number of values in one image.
 
-### q1209
-Return logits with the first hidden feature silenced, shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
+### q1205
+Return the logits of the two-layer image classifier averaged over the batch, shape (classes,). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
 
-### q1210
-Return class probabilities, shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
+### q1209
+Return logits with the first hidden feature set to zero after ReLU, shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
+
+### q1213
+Return logits relative to each example’s first class score, shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
 
 ### q1211
 Return the change in logits caused by removing the hidden nonlinearity, shape (b,classes): linear-only minus normal model. x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
 
+### q1210
+Return class probabilities (softmax of the logits over classes), shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
+
 ### q1212
 Return the first hidden feature’s contribution to every logit, shape (b,classes), excluding output bias. x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden). pixels is the number of values in one image.
-
-### q1213
-Return logits relative to each example’s first class score, shape (b,classes). x: images (b,...), float; w1: (hidden,pixels); b1: (hidden,); w2: (classes,hidden); b2: (classes,). pixels is the number of values in one image.
 
 ## Integrated practice
 

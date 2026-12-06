@@ -39,9 +39,12 @@ import re
 import threading
 from collections import Counter
 from pathlib import Path
-from typing import Literal, Optional
+from typing import ClassVar, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_serializer, model_validator
+
+from app.concept_tutor import proof_rules, staged_rules
+from app.concept_tutor.lesson_rules import bare_maths, lesson_problems, lesson_text  # noqa: F401 (re-exported)
 
 PACKS_DIR = Path(__file__).resolve().parent.parent / "data" / "concept_packs"
 # Broad diagnostic questions (Seth, 2026-10-06: "a lot of the concepts at once");
@@ -62,6 +65,24 @@ class _M(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class _Late(_M):
+    """A model that gained fields after course receipts were stamped
+    (SPEC_ONE_COURSE_MODEL pass 1, 2026-11-19). A `late_fields` field is
+    dumped only when it differs from its default, so every existing pack
+    dumps byte-identically: Jev's recipe requests stay the same bytes and
+    their receipts are re-stamped by reuse, not re-asked."""
+    late_fields: ClassVar[frozenset] = frozenset()
+
+    @model_serializer(mode="wrap")
+    def _omit_unused_late_fields(self, handler):
+        out = handler(self)
+        if isinstance(out, dict):
+            for name in self.late_fields:
+                if name in out and getattr(self, name) == type(self).model_fields[name].default:
+                    del out[name]
+        return out
+
+
 class Source(_M):
     id: str
     title: str
@@ -75,12 +96,17 @@ class Source(_M):
     license: str = ""     # reuse terms, shown with the citation (a public course must say)
 
 
-class Section(_M):
+class Section(_Late):
     """A colour-coded part of the course. Concepts name theirs in `section`;
-    the Courses tab, the Study cards and the course graph all paint by it."""
+    the Courses tab, the Study cards and the course graph all paint by it.
+    `topic` / `subtopic_key`: a coding lesson's (ma-00, np-1 ...) bank topic and
+    subtopic key, which the drill picker and BKT still key on."""
+    late_fields: ClassVar[frozenset] = frozenset({"topic", "subtopic_key"})
     id: str
     title: str
     color: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")
+    topic: str = ""
+    subtopic_key: str = ""
 
 
 class Unit(_M):
@@ -148,14 +174,27 @@ class Course(_M):
     # question and free answer"): a new concept opens with its question, and
     # being asked counts as taught, so its FSRS reviews still come (model.build).
     lessons: bool = True
+    # Opt-in prerequisite policy: lesson display and propagated beliefs alone
+    # cannot unlock dependent lessons. Existing courses retain their policy.
+    prerequisite_evidence: Literal["taught", "direct"] = "taught"
     # True = answers are SPOKEN and marked for delivery (oral.py, Seth
-    # 2026-10-21, Paula's QI rotation): a dictation mic in the answer box,
+    # 2026-10-21, a learner's QI rotation): a dictation mic in the answer box,
     # a verbatim transcript, amber marks for wordy / tangent / vague / repeat.
     oral: bool = False
     # The language the course is WRITTEN in (Seth 2026-10-24: a course in
     # Mandarin): "zh" = Simplified Chinese prompts, feedback and Ask replies;
     # quoted passages stay in their source's own language (verbatim).
     language: Literal["en", "zh"] = "en"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_diagnostic_mode(cls, data):
+        """`diagnostic` ("walk" | "ranked") is no longer an option (Seth 2026-10-30:
+        the ranked diagnostic only, diagnosis.py); packs and contributor courses
+        written before still carry the key, so it is dropped, not refused."""
+        if isinstance(data, dict) and "diagnostic" in data:
+            data = {k: v for k, v in data.items() if k != "diagnostic"}
+        return data
 
 
 class Misconception(_M):
@@ -178,16 +217,23 @@ class LessonPart(_M):
     quote: bool = False
 
 
-class LessonBlock(_M):
+class LessonBlock(_Late):
     """One block of an authored lesson (Seth, 2026-10-11): mostly the source's
     words, joined by connecting text so it reads as one lesson, not quotes.
     `passage` = the passage the quoted parts come from; the lesson shows it as
-    a source pill that opens the original text."""
-    kind: Literal["heading", "para", "list", "image"]
-    parts: list[LessonPart] = []          # heading, para, and an image's caption
+    a source pill that opens the original text.
+
+    kind "markdown" (2026-11-19, SPEC_ONE_COURSE_MODEL pass 1): one run of
+    markdown in `parts[0]`, LaTeX and code fences inside, the way a coding
+    lesson's KP page is written; `role` "watch_out" marks its Watch out run."""
+    late_fields: ClassVar[frozenset] = frozenset({"role"})
+    kind: Literal["heading", "para", "list", "image", "markdown"]
+    parts: list[LessonPart] = []          # heading, para, markdown, and an image's caption
     items: list[list[LessonPart]] = []    # list: one bullet each
     passage: str = ""
     src: str = ""                         # image: an https URL
+    segment: str = ""                     # the Concept.segments id it explains ("" = no segments)
+    role: Literal["", "watch_out"] = ""
 
 
 class ExampleStep(_M):
@@ -196,27 +242,85 @@ class ExampleStep(_M):
     why: str = Field(min_length=1)
 
 
-class WorkedExample(_M):
+class WorkedExample(_Late):
     """A worked example after the lesson: a problem, the plan (which idea applies
     and why), each step with its reason, the answer. A bare answer teaches nothing
-    (Seth, 2026-10-11), so plan and every why are required."""
+    (Seth, 2026-10-11), so plan and every why are required.
+
+    kind "case" (Seth, 2026-11-09) is for a conceptual idea, where a step table
+    is fake sequence (nothing is computed, so step 2 never depends on step 1):
+    the case in `problem`, the `question` it asks, the `answer`, `why` it holds
+    (naming the idea), and a `contrast` case that changes one feature and says
+    what that does to the verdict. A case example has no plan or steps.
+
+    kind "markdown" (2026-11-19, a coding lesson's worked example): the whole
+    example as markdown in `problem` and `code` the runnable cell it opens in
+    the editor; no plan, steps, case fields or answer."""
+    late_fields: ClassVar[frozenset] = frozenset({"code"})
     title: str
     problem: str
-    plan: str = Field(min_length=1)
-    steps: list[ExampleStep] = Field(min_length=1)
+    kind: Literal["steps", "case", "markdown"] = "steps"
+    plan: str = ""
+    steps: list[ExampleStep] = []
+    question: str = ""
+    why: str = ""
+    contrast: str = ""
     answer: str
+    segment: str = ""     # the Concept.segments id it works ("" = no segments)
+    code: str = ""        # markdown kind only: the example's runnable cell
+
+    @model_validator(mode="after")
+    def _shape(self):
+        if self.kind == "markdown":
+            if self.plan or self.steps or self.question or self.why or self.contrast or self.answer:
+                raise ValueError(f"markdown example {self.title!r}: the markdown is the example; "
+                                 "no plan, steps, case fields or answer")
+            return self
+        if self.code:
+            raise ValueError(f"worked example {self.title!r}: `code` belongs to a markdown example")
+        if self.kind == "case":
+            missing = [k for k in ("question", "why", "contrast", "answer") if not getattr(self, k).strip()]
+            if missing or self.plan or self.steps:
+                raise ValueError(f"case example {self.title!r}: needs question, why, contrast and answer, "
+                                 f"and no plan or steps (missing {missing})")
+        elif not self.plan.strip() or not self.steps or self.question or self.why or self.contrast:
+            raise ValueError(f"worked example {self.title!r}: needs a plan and at least one step, "
+                             "and no case fields (question/why/contrast)")
+        return self
 
 
-class Concept(_M):
+class Segment(_M):
+    """One idea of a lesson, taught on its own (Seth 2026-11-02, Math Academy's
+    shape; the drills' KP segments): its explanation blocks, its ONE worked
+    example and its >= 2 questions (easy, then harder) carry this id in their
+    `segment`. Study shows one segment per lesson turn, asks its questions,
+    then the next; the concept's untagged questions are the mixed ones after
+    the last segment (lesson_segments.py). One concept, one mastery estimate."""
     id: str
     title: str
-    kind: Literal["conceptual", "math"] = "conceptual"
+
+
+class Introduces(_M):
+    """A term, code function or maths operator a concept TEACHES (taught-before-used,
+    term_prereqs.py). A detected symbol key (`Tensor.shape`) needs no pattern."""
+    term: str = Field(min_length=1)
+    pattern: str = ""
+
+
+class Concept(_Late):
+    late_fields: ClassVar[frozenset] = frozenset({"introduces", "supporting"})
+    id: str
+    title: str
+    # "code": a coding course's concept (app/course_model/code.py); its drills are format "code".
+    kind: Literal["conceptual", "math", "code"] = "conceptual"
     aliases: list[str] = Field(min_length=1)
     definition: str
     intro: str            # 1-2 sentences shown above the lesson's passages
     constraints: list[Constraint] = []
     misconceptions: list[Misconception] = []
-    passages: list[str] = Field(min_length=1)
+    # Non-empty in a pack that declares sources (Pack._passages_when_sourced); a
+    # course with no sources, like the coding courses, quotes none (Seth 2026-11-14).
+    passages: list[str] = []
     prereqs: dict[str, float] = {}
     order: int
     procedural_kcs: list[str] = []
@@ -227,6 +331,9 @@ class Concept(_M):
     # passages are its sources (shown from its pills, not as cards).
     lesson: list[LessonBlock] = []
     examples: list[WorkedExample] = []    # shown after the lesson
+    segments: list[Segment] = []          # [] = the whole lesson at once
+    introduces: list[Introduces] = []     # what it teaches (a coding KP's `new_syntax`)
+    supporting: list[str] = []            # concepts its lesson leans on with no prereq edge (KP `supporting_kcs`)
 
 
 class Edge(_M):
@@ -280,11 +387,161 @@ class CaseSetting(_M):
     sequence: list[str] = []
 
 
-class Question(_M):
+class Blank(_M):
+    """An inline dropdown `[[id]]` in a staged Part's text (staged.py)."""
+    id: str = Field(pattern=r"^[a-z0-9]{1,8}$")
+    options: list[Option]
+
+
+class CodeTest(_M):
+    """One test of a staged code part: `call` is evaluated after the learner's
+    code and shown as written; it passes when it equals `expect` (a Python
+    expression, floats compared with a tolerance). `mistakes` names the mistake
+    behind a known wrong result, keyed by the result as shown."""
+    call: str
+    expect: str
+    mistakes: dict[str, str] = {}
+
+
+class Part(_M):
+    """One PART of a STAGED question (staged.py, SPEC_STAGED_ITEMS.md): "select"
+    fills `blanks`, "mc" picks one of `options`, "proof"/"rubric" are written on
+    paper and self-marked against `routes` (proof.py), "code" runs the learner's
+    function against `tests` in the browser, "free" is a written answer graded by
+    Jev against `solution` (its reference; staged_free.py). `solution` shows once it locks.
+    `concept`/`facet`: what this part measures, when it is not the question's
+    target / the kind's default facet (facets.part_facet); one ledger row per
+    (concept, facet) the parts measure (staged.groups)."""
+    text: str
+    kind: Literal["select", "mc", "proof", "rubric", "code", "free"] = "select"
+    blanks: list[Blank] = []
+    options: list[Option] = []
+    solution: str = ""
+    segment: str = ""
+    concept: str = ""
+    facet: Optional[Literal["do", "explain"]] = None
+    routes: list["ProofRoute"] = []   # proof / rubric parts: the model proof(s), or ONE route of rubric points
+    starter: str = ""   # code: the editor's starting text
+    setup: str = ""     # code: Python run first, in the learner's namespace (the data, imports)
+    code: str = ""      # code: the model solution, shown once the part locks
+    tests: list[CodeTest] = []
+
+
+class ProofUse(_M):
+    """An earlier line a proof line rests on, cited by its NUMBER and what it
+    concluded (`says`, LaTeX-in-text; "" = the line's own statement, when short)."""
+    line: int = Field(ge=1)
+    says: str = ""
+
+
+class ProofLine(_M):
+    """One row of a model proof's Statement | Reason table (proof.py). `tex` is
+    display LaTeX without $$, `text` a prose statement (inline $..$ allowed; a
+    rubric point): exactly one of them. Line 1 is the Given row."""
+    tex: str = ""
+    text: str = ""
+    reason: str = ""
+    why: str = ""
+    given: bool = False
+    uses: list[ProofUse] = []
+    segment: str = ""   # the target's lesson section this line is taught in
+    concept: str = ""   # another course concept the step uses: a missed line is a misuse of it (proof.assess)
+
+
+class ProofRoute(_M):
+    """One model proof (a tab): `lines`, the Given row first. Provenance, audited by
+    node_rules.py: `lean` = the dd-lean theorem verifying it, `source` = the textbook proof it reproduces."""
+    name: str
+    lines: list[ProofLine]
+    lean: str = ""
+    source: str = ""
+
+
+Part.model_rebuild()
+
+
+class CodeCase(_M):
+    """One test of a coding drill, as app/practice/grading.py runs it: `setup_code`,
+    then `call`, compared with `expected_expr`; `assert_code`, when present, is an
+    extra check on the result (every bank case has an `expected_expr`)."""
+    setup_code: str = ""
+    call: str
+    expected_expr: str
+    assert_code: Optional[str] = None
+    expected_setup_code: Optional[str] = None
+
+
+class CodeWrong(_M):
+    """An authored near miss shown under a drill's prompt (no `call` = the example's own)."""
+    call: Optional[str] = None
+    output: str
+    why: str
+
+
+class CodeChoice(_M):
+    """A math MC drill's option: `value` is what the grader compares (None = by key)."""
+    key: str
+    text: str
+    value: Optional[str] = None
+
+
+class CodeRung(_M):
+    """A drill's place on its concept's KP ladder: which item list holds it, at
+    what position, and what that list says about it (lessons_structured.json).
+    `segment` = the segment whose own faded list repeats it ("" = none)."""
+    rung: Literal["faded", "guided", "solo", "integrated", "independent"]
+    at: int = Field(ge=0)
+    segment: str = ""
+    segment_at: int = -1
+    prompt: Optional[str] = None
+    starter_code: Optional[str] = None
+    solution: Optional[str] = None
+    hints_markdown: Optional[str] = None
+    worked_example_code: Optional[str] = None
+
+
+class CodeItem(_M):
+    """Format "code" (2026-11-19, SPEC_ONE_COURSE_MODEL pass 1): a Delta Drills
+    bank drill, graded by the practice grader (`code_runner`, or the key compare
+    of a math MC row), never by a copy. The Question carries the prompt
+    (`question_text`), the reference (`answer_code`, or a math row's
+    `solution_md`), the difficulty and the answer clock; this carries the rest."""
+    topic: str
+    subtopic: str
+    subtopic_key: str
+    difficulty_label: str
+    language: str
+    primary_library: str
+    task_type: str
+    submission_mode: str
+    function_name: Optional[str] = None
+    starter_code: str = ""
+    expected_output: str = ""
+    expected_artifact_type: str = "stdout"
+    supports_visual_output: bool = False
+    test_cases: list[CodeCase] = []
+    wrong_examples: list[CodeWrong] = []
+    provenance: Optional[dict] = None
+    source_type: str = ""
+    source_path: str = ""
+    # math MC rows (submission_mode "mc") only
+    hint: Optional[str] = None
+    choices: list[CodeChoice] = []
+    correct_choice: Optional[str] = None
+    math_kind: Optional[str] = None
+    verify: Optional[dict] = None
+    rungs: list[CodeRung] = []
+
+
+class Question(_Late):
+    late_fields: ClassVar[frozenset] = frozenset({"code"})
     id: str
     kind: Literal["content", "evaluative", "relation", "check", "combined"]  # combined: explore probes only
-    format: Literal["free", "mc", "label", "card"] = "free"
+    format: Literal["free", "mc", "label", "card", "staged", "proof", "code"] = "free"
     demand: Demand
+    # The facet an answer measures (facets.py), when the default from kind/demand/format is
+    # wrong: an MC asking which of two methods fits a case is "explain"; a mechanical proof "do".
+    facet: Optional[Literal["do", "explain"]] = None
     targets: list[str] = Field(min_length=1)
     expected: list[str] = []
     required: list[str] = []
@@ -305,7 +562,12 @@ class Question(_M):
     # each part a single ask, understanding before opinion (Seth, 2026-10-18, the
     # BlueDot governance assignments: avoid "multiple independent questions within
     # a single question"). The prompt lists them after its colon, for the grader.
-    parts: list[str] = []
+    # Staged only (format "staged"): the steps, each a Part with its own key;
+    # the prompt is the scenario, `reference` the whole worked chain.
+    parts: list[Union[str, Part]] = []
+    # Proof only (format "proof", proof.py): the model proofs, one per route.
+    routes: list[ProofRoute] = []
+    rubric: bool = False   # a proof-format item whose rows are RUBRIC POINTS for a written answer (proof.py)
     # Label only: the Pack.diagrams id, which of its boxes is asked, and the other
     # spellings accepted besides `reference` ("Rough ER").
     # Card (a typed flashcard, grade/card.py): `answers` likewise; `diagram`
@@ -334,6 +596,11 @@ class Question(_M):
     # None = unknown) and pictures shown under the prompt (https URLs).
     bank: str = ""
     peer_correct: Optional[float] = Field(default=None, gt=0.0, lt=1.0)
+    # The drills' difficulty scale (1..100, the concept's hardest question =
+    # 100), rated by the same Jev pairwise rater
+    # (scripts/typesafe_difficulty/rate_pack.py); merged from the pack's
+    # difficulty.json overlay at load. None = not rated yet.
+    difficulty_score: Optional[int] = Field(default=None, ge=1, le=100)
     images: list[str] = []
     # The stem's video (AMBOSS "Cardiac examination is shown": heart sounds on
     # YouTube), played under the prompt; https://www.youtube.com/watch?v=<id> only.
@@ -341,6 +608,18 @@ class Question(_M):
     # Oral course only (Course.oral): the target speaking time, [lo, hi]
     # seconds, shown beside how long the answer took. [] = no target.
     say_in: list[int] = Field(default=[], max_length=2)
+    # The target concept's Concept.segments id this question drills right after
+    # that segment's lesson ("" = asked after every segment, or no segments).
+    segment: str = ""
+    # Format "code" only: the drill (CodeItem). A format "code" question with no
+    # drill is the ranked diagnostic's stand-in for one (coding_course.pack).
+    code: Optional[CodeItem] = None
+
+    @model_validator(mode="after")
+    def _code_only_on_format_code(self):
+        if self.code is not None and self.format != "code":
+            raise ValueError(f"question {self.id}: a `code` drill needs format 'code'")
+        return self
 
 
 def is_case(q: Question) -> bool:
@@ -397,6 +676,17 @@ class Pack(_M):
     figures: list[Figure] = []
     diagrams: list[Diagram] = []
     _ix: dict = PrivateAttr(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _passages_when_sourced(self):
+        """A pack that declares sources teaches from them: each of its concepts
+        quotes at least one passage. A pack with none (a coding course) quotes
+        nothing (Seth 2026-11-14, SPEC_ONE_COURSE_MODEL decision 1)."""
+        bare = [c.id for c in self.concepts if not c.passages]
+        if self.sources and bare:
+            raise ValueError(f"pack {self.id} declares sources, so every concept needs a passage; "
+                             f"none on {', '.join(bare[:5])}{' ...' if len(bare) > 5 else ''}")
+        return self
 
     def model_post_init(self, _ctx) -> None:
         self._ix.update(
@@ -491,75 +781,7 @@ class Pack(_M):
 
 
 
-def lesson_text(c: Concept) -> str:
-    """An authored lesson (Concept.lesson) and its worked examples as plain text,
-    for the Ask prompt: the chat under a lesson answers from what is on screen."""
-    out = []
-    for b in c.lesson:
-        if b.kind == "list":
-            out += ["- " + "".join(x.text for x in item) for item in b.items]
-        else:
-            t = "".join(x.text for x in b.parts)
-            out.append(f"[Figure] {t}" if b.kind == "image" else t)
-    for x in c.examples:
-        steps = "\n".join(f"{s.text} (Why: {s.why})" for s in x.steps)
-        out.append(f"Worked example, {x.title}: {x.problem}\nPlan: {x.plan}\n{steps}\nAnswer: {x.answer}")
-    return "\n".join(out)
-
-
-def _flat(s: str) -> str:
-    """Whitespace collapsed and `**` dropped: a quote may cross a source's line
-    break or bold, never change a word."""
-    return " ".join(s.replace("**", "").split())
-
-
 YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}")
-_BARE_MATHS = re.compile(r"\d\s*[-−+×*/÷]\s*\d|[=<>≤≥±]")
-
-
-def bare_maths(s: str) -> bool:
-    """Arithmetic or a relation written outside $...$: it shows as plain text,
-    not KaTeX (Seth, 2026-10-11: lessons and examples write their maths in LaTeX)."""
-    return bool(_BARE_MATHS.search(re.sub(r"\$[^$]*\$", "", s)))
-
-
-def lesson_problems(p: Pack) -> list[str]:
-    """An authored lesson (Concept.lesson): every quoted part is VERBATIM from its
-    block's passage, that passage is one of the concept's own (the pill shows
-    it), and an image is an https URL."""
-    out: list[str] = []
-    pas = {x.id: x for x in p.passages}
-    for c in (c for c in p.concepts if c.lesson):
-        for i, b in enumerate(c.lesson):
-            where = f"{c.id}: lesson block {i}"
-            parts = b.parts + [x for item in b.items for x in item]
-            if b.passage and b.passage not in c.passages:
-                out.append(f"{where}: passage {b.passage} is not one of the concept's passages")
-                continue
-            quoted = [x for x in parts if x.quote]
-            if quoted and not b.passage:
-                out.append(f"{where}: quotes without a passage")
-                continue
-            src = _flat(pas[b.passage].text) if b.passage in pas else ""
-            out += [f"{where}: quote not verbatim in {b.passage}: {x.text[:60]!r}" for x in quoted
-                    if _flat(x.text) not in src]
-            if b.kind == "image" and not b.src.startswith("https://"):
-                out.append(f"{where}: image src is not an https URL")
-            if b.kind == "list" and (not b.items or b.parts):
-                out.append(f"{where}: a list holds items only, and at least one")
-            if b.kind != "list" and (not b.parts or b.items):
-                out.append(f"{where}: no text, or items outside a list")
-            if b.src and b.kind != "image":
-                out.append(f"{where}: src outside an image")
-            # A heading carries no pill: the block under it credits its quote.
-            nxt = c.lesson[i + 1] if i + 1 < len(c.lesson) else None
-            if b.kind == "heading" and quoted and (nxt is None or nxt.passage != b.passage):
-                out.append(f"{where}: a quoted heading must share the next block's passage")
-        glue = [x.text for b in c.lesson for x in b.parts + [y for it in b.items for y in it] if not x.quote]
-        ex = [t for x in c.examples for t in (x.problem, x.plan, x.answer, *(f for st in x.steps for f in (st.text, st.why)))]
-        out += [f"{c.id}: maths outside $...$: {t[:60]!r}" for t in glue + ex if bare_maths(t)]
-    out += [f"{c.id}: worked examples without a lesson" for c in p.concepts if c.examples and not c.lesson]
-    return out
 
 
 def problems(p: Pack) -> list[str]:
@@ -626,6 +848,8 @@ def problems(p: Pack) -> list[str]:
     out += [f"{q.id}: video {u!r} is not a YouTube watch URL" for q in p.questions for u in q.videos
             if not YOUTUBE.fullmatch(u)]
     out += lesson_problems(p)
+    from app.concept_tutor import lesson_segments
+    out += lesson_segments.problems(p)
     for k in p.courses:   # Course.cases: another course's cases, asked here too
         qs = {q.id: q for q in p.questions}
         own = p.own_concepts(k.id)
@@ -666,6 +890,7 @@ def problems(p: Pack) -> list[str]:
         if c.kind == "conceptual" and not any(q.kind in ("evaluative", "relation") for q in qs):
             out.append(f"{c.id}: no evaluative/relation question")
     out += [f"passage {x.id}: unknown source {x.source}" for x in p.passages if x.source not in sources]
+    segs_of = {c.id: {s.id for s in c.segments} for c in p.concepts}   # a staged part's own concept's sections
     for q in p.questions:
         for cid in q.targets + q.expected + q.required:
             if cid not in concepts:
@@ -680,6 +905,11 @@ def problems(p: Pack) -> list[str]:
                 out.append(f"{q.id}: duplicate option ids")  # the client submits only the id
         elif q.options:
             out.append(f"{q.id}: options on a {q.format} question")
+        if q.format == "staged" or any(not isinstance(x, str) for x in q.parts):
+            out += staged_rules.problems(q, segs_of, concepts)
+        if q.format == "proof" or q.routes:
+            segs = next((c.segments for c in p.concepts if q.targets and c.id == q.targets[0]), [])
+            out += proof_rules.problems(q, {s.id for s in segs}, set(p._ix["concepts"]))
         if q.format == "label":
             d = dia.get(q.diagram)
             if d is None or not 0 <= q.box < len(d.boxes):
@@ -794,6 +1024,12 @@ def load(pack_id: str) -> Pack:
         _cache[pack_id] = (key, pack)
         while len(_cache) > 8:          # the bound lru_cache(maxsize=8) had
             _cache.pop(next(iter(_cache)))
+        # Only a running server observes course changes. Library loads, content
+        # tooling, and isolated simulation workers never launch background jobs.
+        import sys
+        forecasts = sys.modules.get("app.concept_tutor.diagnostic_forecast")
+        if forecasts is not None:
+            forecasts.on_load(pack)
         return pack
 
 
@@ -814,6 +1050,12 @@ def _load(pack_id: str) -> Pack:
         raise FileNotFoundError(f"no concept pack {pack_id!r} in {PACKS_DIR}")
     files = {"pack": meta, **{name: _read(folder, f"{name}.json", [])
                               for name in ("concepts", "edges", "passages", "questions")}}
+    # difficulty.json {question id: difficulty_score}: written only by
+    # scripts/typesafe_difficulty/rate_pack.py, so a pack rebuild
+    # (econ_patch and friends) never drops the ratings.
+    scores = _read(folder, "difficulty.json", {})
+    files["questions"] = [{**q, "difficulty_score": scores[q["id"]]} if q.get("id") in scores else q
+                          for q in files["questions"]]
     return contrib.build(pack_id, files, _build)
 
 

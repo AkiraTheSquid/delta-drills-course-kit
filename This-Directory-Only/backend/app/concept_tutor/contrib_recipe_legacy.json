@@ -1,0 +1,11 @@
+{
+  "why": "Contributed Study courses that existed before the course recipe reached the content MCP (2026-12-06). Exempt until they add a design or directness record; never add a new course id here.",
+  "courses": [
+    "private_course",
+    "blue-genes",
+    "fulda-corporate-finance",
+    "private_course",
+    "private_course",
+    "sycophancy-circuits"
+  ]
+}
