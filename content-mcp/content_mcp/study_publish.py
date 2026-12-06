@@ -30,12 +30,12 @@ from pathlib import Path
 
 from . import paths, study
 
-# The backends moved Fly → Oracle VM on 2026-10-25; the Fly apps are stopped,
-# so a publish sent there would land on a volume nothing serves.
-SERVERS = {"stable": "https://dd-api.163-192-116-252.sslip.io",
-           "beta": "https://dd-api-beta.163-192-116-252.sslip.io"}
+# The backends run on AWS Lightsail since 2026-12-01 (the Oracle VM is dead; its
+# sslip names time out).
+SERVERS = {"stable": "https://api.deltadrills.com",
+           "beta": "https://api-beta.deltadrills.com"}
 ROUTE = "/api/conceptual/tutor/contrib"
-APP = {"stable": "https://deltadrills.com", "beta": "https://delta-drills-beta.vercel.app"}
+APP = {"stable": "https://deltadrills.com", "beta": "https://beta.deltadrills.com"}
 TIMEOUT = 240   # the server rebuilds the whole Study pack before it answers
 
 
