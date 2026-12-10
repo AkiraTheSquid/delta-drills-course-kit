@@ -542,6 +542,36 @@
        "question_id": 50059,
        "prompt": "The matrix has rows (1, 2), (2, 4), and b = (3, 7). How many solutions does Mx = b have?",
        "worked_example_code": ""
+      },
+      {
+       "question_id": 50160,
+       "prompt": "Find the determinant of the matrix with rows (4, \u22122), (3, 1).",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50161,
+       "prompt": "The matrix has rows (2, k), (3, 6). For which k is it singular?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50162,
+       "prompt": "Solve u + 3v = 2 and 2u + 6v = 5. How many pairs (u, v) satisfy both?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50163,
+       "prompt": "Find the determinant of the matrix with rows (3, 5, \u22121), (0, 2, 7), (0, 0, \u22124).",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50164,
+       "prompt": "The matrix with columns (2, 0) and (1, 3) maps the unit square to a parallelogram. What is its area?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50165,
+       "prompt": "A real 2-by-2 matrix M has determinant 0.5. What follows?",
+       "worked_example_code": ""
       }
      ],
      "integrated_items": [
@@ -556,7 +586,13 @@
      ],
      "independent_items": [
       50058,
-      50059
+      50059,
+      50160,
+      50161,
+      50162,
+      50163,
+      50164,
+      50165
      ],
      "misconceptions_markdown": "",
      "notes_markdown": ""
@@ -880,6 +916,36 @@
        "question_id": 50009,
        "prompt": "Three nonsingular pairs solve to [u, v] = [0, 1], [2, \u22120.1], [\u22121, 0.5]. Which are ray\u2013segment hits, with endpoints included?",
        "worked_example_code": ""
+      },
+      {
+       "question_id": 50166,
+       "prompt": "O = (1, 0), D = (2, 1), A = (4, \u22121), B = (4, 3). For unknowns [u, v], choose M in M[u, v] = A \u2212 O. Matrices are written as rows.",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50167,
+       "prompt": "O = (3, \u22121), A = (5, 2). What is b in [D, A \u2212 B][u, v] = b?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50168,
+       "prompt": "O = (0, 0), D = (1, 0), A = (3, \u22122), B = (3, 2). Which [u, v] describes the crossing of O + uD and A + v(B \u2212 A)?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50169,
+       "prompt": "A nonsingular ray\u2013segment system solves to [u, v] = [\u22121, 0.5], with residual (0, 0). What follows?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50170,
+       "prompt": "A nonsingular ray\u2013segment system solves to [u, v] = [4, 0]. Endpoints count. What results?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50171,
+       "prompt": "Ray O + uD with O = (0, 1), D = (1, 1) hits a segment, and the system solves to [u, v] = [2, 0.25]. Where is the hit point?",
+       "worked_example_code": ""
       }
      ],
      "integrated_items": [
@@ -898,7 +964,13 @@
      ],
      "independent_items": [
       50008,
-      50009
+      50009,
+      50166,
+      50167,
+      50168,
+      50169,
+      50170,
+      50171
      ],
      "misconceptions_markdown": "",
      "notes_markdown": ""
@@ -965,6 +1037,36 @@
        "question_id": 50015,
        "prompt": "An invalid pair is replaced with the identity. The replacement solution is [u, v] = [2, 0.5]. How should the pair contribute?",
        "worked_example_code": ""
+      },
+      {
+       "question_id": 50172,
+       "prompt": "A ray\u2013segment pair has the matrix with rows (3, 6), (1, 2). Under the rule invalid = |det M| < 10\u207b\u2078, how is it handled?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50173,
+       "prompt": "A pair-hit table has rows = rays, columns = segments: [[True, False, False], [False, False, False]]. Which output says whether each ray hits any segment?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50174,
+       "prompt": "Three pairs have validity [True, False, True]. After the identity substitution, the bounds check on their solutions gives [True, True, False]. Which pairs are hits?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50175,
+       "prompt": "A 2 \u00d7 2 matrix has determinant 3\u00b710\u207b\u2079. Both of its columns are multiplied by 10. What is the new determinant?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50176,
+       "prompt": "A ray and a segment lie on one line, so their matrix has rows (1, 2), (2, 4) and b = (1, 2). How many solutions has the system, and what does ARENA's contract report?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50177,
+       "prompt": "Why are invalid pairs replaced by the identity matrix before the batched solve?",
+       "worked_example_code": ""
       }
      ],
      "integrated_items": [
@@ -979,7 +1081,13 @@
      ],
      "independent_items": [
       50014,
-      50015
+      50015,
+      50172,
+      50173,
+      50174,
+      50175,
+      50176,
+      50177
      ],
      "misconceptions_markdown": "",
      "notes_markdown": ""
@@ -1094,6 +1202,36 @@
        "question_id": 50024,
        "prompt": "A nonsingular ray\u2013triangle system gives [s, u, v] = [0, 0, 1]. With boundaries included, what results?",
        "worked_example_code": ""
+      },
+      {
+       "question_id": 50178,
+       "prompt": "P = A + 0.1(B \u2212 A) + 0.6(C \u2212 A). Grouping by vertex gives P = c\u00b7A + (\u2026)\u00b7B + (\u2026)\u00b7C. What is c, the weight on A?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50179,
+       "prompt": "For a nondegenerate triangle ABC, u = 0.5 and v = 0.5. Where is A + u(B \u2212 A) + v(C \u2212 A)?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50180,
+       "prompt": "For a nondegenerate triangle ABC, u = \u22120.1 and v = 0.4. Is A + u(B \u2212 A) + v(C \u2212 A) in the filled triangle?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50181,
+       "prompt": "A = (0, 0), B = (4, 0), C = (0, 2). Which point has u = 0.5, v = 0.25?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50182,
+       "prompt": "A = (0, 0), B = (2, 0), C = (0, 2), and P = (0.5, 1). Which [u, v] gives P = A + u(B \u2212 A) + v(C \u2212 A)?",
+       "worked_example_code": ""
+      },
+      {
+       "question_id": 50183,
+       "prompt": "A nonsingular ray\u2013triangle system gives [s, u, v] = [3, 0.2, 0.3]. With boundaries included, what results?",
+       "worked_example_code": ""
       }
      ],
      "integrated_items": [
@@ -1108,7 +1246,13 @@
      ],
      "independent_items": [
       50020,
-      50024
+      50024,
+      50178,
+      50179,
+      50180,
+      50181,
+      50182,
+      50183
      ],
      "misconceptions_markdown": "",
      "notes_markdown": ""

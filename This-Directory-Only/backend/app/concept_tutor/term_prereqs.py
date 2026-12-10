@@ -56,7 +56,7 @@ LEGACY_COURSES = frozenset({
     "private_course", "private_course", "cyber-ai-control", "private_course",
     "private_course", "private_course", "private_course", "private_course",
     "bluedot-ai-governance", "private_course", "private_course",
-    "private_course", "private_course",
+    "private_course",   # dd-evidence merged into private_course 2026-12-08
     # contributed (study-courses/)
     "private_course", "private_course", "private_course",
 })

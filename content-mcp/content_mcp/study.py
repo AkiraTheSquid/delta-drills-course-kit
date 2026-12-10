@@ -175,7 +175,7 @@ def source_add(course: str, source: str, title: str, license: str, text: str | N
     else:
         shutil.copyfile(Path(source_path).expanduser(), dest)
     entry = {"id": sid, "title": title, "authors": authors, "year": int(year or 0),
-             "path": str(dest.relative_to(paths.REPO)), "kind": kind, "license": license}
+             "path": dest.relative_to(paths.REPO).as_posix(), "kind": kind, "license": license}
     if url:
         entry["url"] = url
     action = _upsert(spec["sources"], entry, replace, "source")

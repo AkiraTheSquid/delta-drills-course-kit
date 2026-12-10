@@ -261,6 +261,189 @@
           "truth": "Matrix([[-2,0,0],[0,4,0],[0,0,4]]).inv()*(Matrix([1,1,1])-Matrix([5,0,0]))"
         }
       }
+    },
+    {
+      "id": 50178,
+      "kind": "compute",
+      "difficulty": 35,
+      "prompt": "P = A + 0.1(B − A) + 0.6(C − A). Grouping by vertex gives P = c·A + (…)·B + (…)·C. What is c, the weight on A?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "0.7",
+          "value": "Rational(7,10)"
+        },
+        {
+          "key": "B",
+          "text": "0.3",
+          "value": "Rational(3,10)"
+        },
+        {
+          "key": "C",
+          "text": "0.4",
+          "value": "Rational(2,5)"
+        },
+        {
+          "key": "D",
+          "text": "1.7",
+          "value": "Rational(17,10)"
+        }
+      ],
+      "answer": "B",
+      "solution": "The weight on A is 1 − u − v = 1 − 0.1 − 0.6 = 0.3.\n\n- A: u + v is the weight not on A.\n- C: 1 − 0.6 forgets u.\n- D: 1 + 0.1 + 0.6 adds instead of subtracting.",
+      "verify": {
+        "sympy": {
+          "truth": "1-Rational(1,10)-Rational(3,5)"
+        }
+      }
+    },
+    {
+      "id": 50179,
+      "kind": "statement",
+      "difficulty": 35,
+      "prompt": "For a nondegenerate triangle ABC, u = 0.5 and v = 0.5. Where is A + u(B − A) + v(C − A)?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "Strictly inside the triangle."
+        },
+        {
+          "key": "B",
+          "text": "Outside, beyond BC."
+        },
+        {
+          "key": "C",
+          "text": "On edge BC."
+        },
+        {
+          "key": "D",
+          "text": "At vertex A."
+        }
+      ],
+      "answer": "C",
+      "solution": "The weights are 1 − u − v = 0, u = 0.5, v = 0.5. All nonnegative, and u + v = 1 exactly: the point is on edge BC, here its midpoint."
+    },
+    {
+      "id": 50180,
+      "kind": "statement",
+      "difficulty": 40,
+      "prompt": "For a nondegenerate triangle ABC, u = −0.1 and v = 0.4. Is A + u(B − A) + v(C − A) in the filled triangle?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "Inside: the three weights add to one."
+        },
+        {
+          "key": "B",
+          "text": "Outside: the weight on B is negative."
+        },
+        {
+          "key": "C",
+          "text": "On edge AB."
+        },
+        {
+          "key": "D",
+          "text": "Outside, beyond BC."
+        }
+      ],
+      "answer": "B",
+      "solution": "The weight on B is u = −0.1, negative, so the point is outside, on the far side of edge AC. The weights always add to one, so that says nothing. u + v = 0.3 ≤ 1, so it is not beyond BC."
+    },
+    {
+      "id": 50181,
+      "kind": "compute",
+      "difficulty": 40,
+      "prompt": "A = (0, 0), B = (4, 0), C = (0, 2). Which point has u = 0.5, v = 0.25?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "(1, 1)",
+          "value": "Matrix([1,1])"
+        },
+        {
+          "key": "B",
+          "text": "(0.5, 0.25)",
+          "value": "Matrix([Rational(1,2),Rational(1,4)])"
+        },
+        {
+          "key": "C",
+          "text": "(2, 2)",
+          "value": "Matrix([2,2])"
+        },
+        {
+          "key": "D",
+          "text": "(2, 0.5)",
+          "value": "Matrix([2,Rational(1,2)])"
+        }
+      ],
+      "answer": "D",
+      "solution": "P = A + 0.5(B − A) + 0.25(C − A) = (0, 0) + (2, 0) + (0, 0.5) = (2, 0.5).\n\n- A: swaps u and v.\n- B: the parameters are not the point.\n- C: puts u on both edges.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix([0,0])+Rational(1,2)*(Matrix([4,0])-Matrix([0,0]))+Rational(1,4)*(Matrix([0,2])-Matrix([0,0]))"
+        }
+      }
+    },
+    {
+      "id": 50182,
+      "kind": "compute",
+      "difficulty": 45,
+      "prompt": "A = (0, 0), B = (2, 0), C = (0, 2), and P = (0.5, 1). Which [u, v] gives P = A + u(B − A) + v(C − A)?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "[0.25, 0.5]",
+          "value": "Matrix([Rational(1,4),Rational(1,2)])"
+        },
+        {
+          "key": "B",
+          "text": "[0.5, 0.25]",
+          "value": "Matrix([Rational(1,2),Rational(1,4)])"
+        },
+        {
+          "key": "C",
+          "text": "[0.5, 1]",
+          "value": "Matrix([Rational(1,2),1])"
+        },
+        {
+          "key": "D",
+          "text": "[1, 2]",
+          "value": "Matrix([1,2])"
+        }
+      ],
+      "answer": "A",
+      "solution": "The columns are B − A = (2, 0) and C − A = (0, 2), and P − A = (0.5, 1). So 2u = 0.5 and 2v = 1: u = 0.25, v = 0.5.\n\n- B: swaps u and v.\n- C: reads the coordinates of P as the weights.\n- D: divides the wrong way.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix([[2,0],[0,2]]).solve(Matrix([Rational(1,2),1]))"
+        }
+      }
+    },
+    {
+      "id": 50183,
+      "kind": "statement",
+      "difficulty": 40,
+      "prompt": "A nonsingular ray–triangle system gives [s, u, v] = [3, 0.2, 0.3]. With boundaries included, what results?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "A miss: s must be at most one."
+        },
+        {
+          "key": "B",
+          "text": "A hit inside the triangle."
+        },
+        {
+          "key": "C",
+          "text": "A miss: u + v must equal one."
+        },
+        {
+          "key": "D",
+          "text": "A hit on edge BC."
+        }
+      ],
+      "answer": "B",
+      "solution": "The ray needs s ≥ 0; the triangle needs u ≥ 0, v ≥ 0 and u + v ≤ 1. Here u + v = 0.5, so the weights are 0.5, 0.2, 0.3: strictly inside. A ray parameter has no upper bound."
     }
   ]
 }

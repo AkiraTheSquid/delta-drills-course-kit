@@ -193,10 +193,23 @@ def _root_file_finding(e: str) -> bool:
             or e.startswith(("expert interview:", "learner pilot:")))
 
 
+def _for_course(R, design, pack, course: str):
+    """The part of a multi-course spec's design record that one listed course owns."""
+    own = pack.own_concepts(course)
+    d = design.model_dump()
+    d["course"] = course
+    d["nodes"] = [n for n in d["nodes"] if n["id"] in own]
+    d["candidates"] = [c for c in d["candidates"] if all(o in own for o in c["outputs"])]
+    d["dependencies"] = [x for x in d["dependencies"] if x["target"] in own]
+    d["semantic_links"] = [x for x in d["semantic_links"] if {x["a"], x["b"]} & own]
+    return R.Design.model_validate(d)
+
+
 def errors(spec: dict, course_dir: Path, pack) -> tuple[list[str], list[str]]:
     """(errors, warnings): the whole offline recipe on a course merged into `pack`."""
     if not required(spec):
         return [], []
+    from app.concept_tutor.contrib_merge import course_rows
     R = recipe()
     cid = spec["course"]["id"]
     out = scope_errors(spec, course_dir)
@@ -208,10 +221,18 @@ def errors(spec: dict, course_dir: Path, pack) -> tuple[list[str], list[str]]:
         return out + _pyd("design", exc, skip=("scope",)), warnings
     if design.revision.status == "piloted":
         out += _file_errors(spec, course_dir, "learner pilot", design.revision.record)
-    out += [e for e in R.static_errors(design, pack, "assessment") if not _root_file_finding(e)]
+    # A spec may list several pack courses over shared sections (contrib_merge.course_rows,
+    # 2026-12-04): there is no pack course with the spec's own id then, so the one design
+    # record is checked once per listed course, restricted to that course's own concepts
+    # (a shared foundation concept is checked in each). One course: unchanged.
+    rows = [r["id"] for r in course_rows(spec)]
+    found: list[str] = []
+    for row in rows:
+        found += R.static_errors(design if rows == [cid] else _for_course(R, design, pack, row), pack, "assessment")
+    out += [e for e in dict.fromkeys(found) if not _root_file_finding(e)]
     d, _ = _directness(spec)
     if d is not None:
-        own = pack.own_concepts(cid)
+        own = set().union(*(pack.own_concepts(r) for r in rows))
         ids = {x.id for x in d.demands}
         for c in sorted(own):
             got = d.serves.get(c) or []

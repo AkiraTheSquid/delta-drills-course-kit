@@ -8,7 +8,7 @@ previews: []
 concepts: [columns]
 faded: [50006, 50007]
 guided: []
-independent: [50008, 50009]
+independent: [50008, 50009, 50166, 50167, 50168, 50169, 50170, 50171]
 integrated: [50010, 50011, 50110]
 ---
 
@@ -103,6 +103,24 @@ O = (0, 1), D = (2, 0), A = (6, −1), B = (6, 3). Which [u, v] describes the cr
 
 ### q50009
 Three nonsingular pairs solve to [u, v] = [0, 1], [2, −0.1], [−1, 0.5]. Which are ray–segment hits, with endpoints included?
+
+### q50166
+O = (1, 0), D = (2, 1), A = (4, −1), B = (4, 3). For unknowns [u, v], choose M in M[u, v] = A − O. Matrices are written as rows.
+
+### q50167
+O = (3, −1), A = (5, 2). What is b in [D, A − B][u, v] = b?
+
+### q50168
+O = (0, 0), D = (1, 0), A = (3, −2), B = (3, 2). Which [u, v] describes the crossing of O + uD and A + v(B − A)?
+
+### q50169
+A nonsingular ray–segment system solves to [u, v] = [−1, 0.5], with residual (0, 0). What follows?
+
+### q50170
+A nonsingular ray–segment system solves to [u, v] = [4, 0]. Endpoints count. What results?
+
+### q50171
+Ray O + uD with O = (0, 1), D = (1, 1) hits a segment, and the system solves to [u, v] = [2, 0.25]. Where is the hit point?
 
 ## Integrated practice
 

@@ -218,6 +218,198 @@
           "truth": "Matrix([[1,2],[1,-2]]).solve(Matrix([2,0]))"
         }
       }
+    },
+    {
+      "id": 50166,
+      "kind": "derivation-step",
+      "difficulty": 40,
+      "prompt": "O = (1, 0), D = (2, 1), A = (4, −1), B = (4, 3). For unknowns [u, v], choose M in M[u, v] = A − O. Matrices are written as rows.",
+      "choices": [
+        {
+          "key": "A",
+          "text": "[[2, 1], [0, −4]]",
+          "value": "Matrix([[2,1],[0,-4]])"
+        },
+        {
+          "key": "B",
+          "text": "[[2, 0], [1, −4]]",
+          "value": "Matrix([[2,0],[1,-4]])"
+        },
+        {
+          "key": "C",
+          "text": "[[2, 0], [1, 4]]",
+          "value": "Matrix([[2,0],[1,4]])"
+        },
+        {
+          "key": "D",
+          "text": "[[−2, 0], [−1, −4]]",
+          "value": "Matrix([[-2,0],[-1,-4]])"
+        }
+      ],
+      "answer": "B",
+      "solution": "The columns are D = (2, 1) for u and A − B = (0, −4) for v; written as rows that is [[2, 0], [1, −4]].\n\n- A: puts the columns in as rows.\n- C: uses B − A, forgetting that moving the segment term left flips its sign.\n- D: negates the ray column too, which changes what u means.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix.hstack(Matrix([2,1]),Matrix([4,-1])-Matrix([4,3]))"
+        }
+      }
+    },
+    {
+      "id": 50167,
+      "kind": "compute",
+      "difficulty": 35,
+      "prompt": "O = (3, −1), A = (5, 2). What is b in [D, A − B][u, v] = b?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "(8, 1)",
+          "value": "Matrix([8,1])"
+        },
+        {
+          "key": "B",
+          "text": "(−2, −3)",
+          "value": "Matrix([-2,-3])"
+        },
+        {
+          "key": "C",
+          "text": "(3, 2)",
+          "value": "Matrix([3,2])"
+        },
+        {
+          "key": "D",
+          "text": "(2, 3)",
+          "value": "Matrix([2,3])"
+        }
+      ],
+      "answer": "D",
+      "solution": "The right-hand side is A − O = (5 − 3, 2 − (−1)) = (2, 3).\n\n- A: adds the points.\n- B: O − A reverses the subtraction.\n- C: swaps the coordinates.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix([5,2])-Matrix([3,-1])"
+        }
+      }
+    },
+    {
+      "id": 50168,
+      "kind": "compute",
+      "difficulty": 45,
+      "prompt": "O = (0, 0), D = (1, 0), A = (3, −2), B = (3, 2). Which [u, v] describes the crossing of O + uD and A + v(B − A)?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "[3, 0.5]",
+          "value": "Matrix([3,Rational(1,2)])"
+        },
+        {
+          "key": "B",
+          "text": "[3, −0.5]",
+          "value": "Matrix([3,-Rational(1,2)])"
+        },
+        {
+          "key": "C",
+          "text": "[0.5, 3]",
+          "value": "Matrix([Rational(1,2),3])"
+        },
+        {
+          "key": "D",
+          "text": "[3, 2]",
+          "value": "Matrix([3,2])"
+        }
+      ],
+      "answer": "A",
+      "solution": "M = [D, A − B] has columns (1, 0) and (0, −4), and b = A − O = (3, −2). Row one: u = 3. Row two: −4v = −2, so v = 0.5. Check: O + 3D = (3, 0) and A + 0.5(B − A) = (3, 0).\n\n- B: uses B − A as the column, which flips v's sign.\n- C: swaps the unknowns.\n- D: reads v off the y-coordinate of B.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix([[1,0],[0,-4]]).solve(Matrix([3,-2]))"
+        }
+      }
+    },
+    {
+      "id": 50169,
+      "kind": "statement",
+      "difficulty": 40,
+      "prompt": "A nonsingular ray–segment system solves to [u, v] = [−1, 0.5], with residual (0, 0). What follows?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "The ray hits the segment at its midpoint."
+        },
+        {
+          "key": "B",
+          "text": "The matrix must be singular."
+        },
+        {
+          "key": "C",
+          "text": "The ray crosses beyond B."
+        },
+        {
+          "key": "D",
+          "text": "The lines cross behind the ray's origin, so the ray misses."
+        }
+      ],
+      "answer": "D",
+      "solution": "v = 0.5 is inside the segment's bounds, but a hit also needs u ≥ 0. u = −1 is behind O, on the supporting line, not on the ray. A zero residual only checks the equations, not membership."
+    },
+    {
+      "id": 50170,
+      "kind": "statement",
+      "difficulty": 40,
+      "prompt": "A nonsingular ray–segment system solves to [u, v] = [4, 0]. Endpoints count. What results?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "A miss: v must be strictly positive."
+        },
+        {
+          "key": "B",
+          "text": "A hit, at the endpoint A."
+        },
+        {
+          "key": "C",
+          "text": "A hit, at the endpoint B."
+        },
+        {
+          "key": "D",
+          "text": "A miss: u must be at most 1."
+        }
+      ],
+      "answer": "B",
+      "solution": "The bounds are u ≥ 0 and 0 ≤ v ≤ 1, endpoints included. v = 0 puts the point at A + 0·(B − A) = A. A ray has no upper bound on u."
+    },
+    {
+      "id": 50171,
+      "kind": "compute",
+      "difficulty": 40,
+      "prompt": "Ray O + uD with O = (0, 1), D = (1, 1) hits a segment, and the system solves to [u, v] = [2, 0.25]. Where is the hit point?",
+      "choices": [
+        {
+          "key": "A",
+          "text": "(2, 2)",
+          "value": "Matrix([2,2])"
+        },
+        {
+          "key": "B",
+          "text": "(0.25, 1.25)",
+          "value": "Matrix([Rational(1,4),Rational(5,4)])"
+        },
+        {
+          "key": "C",
+          "text": "(2, 3)",
+          "value": "Matrix([2,3])"
+        },
+        {
+          "key": "D",
+          "text": "(1, 2)",
+          "value": "Matrix([1,2])"
+        }
+      ],
+      "answer": "C",
+      "solution": "Substitute u into the ray: O + 2D = (0 + 2, 1 + 2) = (2, 3).\n\n- A: 2D forgets to start from O.\n- B: puts v into the ray's formula; v belongs to the segment.\n- D: O + D is u = 1.",
+      "verify": {
+        "sympy": {
+          "truth": "Matrix([0,1])+2*Matrix([1,1])"
+        }
+      }
     }
   ]
 }

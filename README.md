@@ -34,6 +34,18 @@ check fails) is in [`content-mcp/CONTRIBUTING-CONTENT.md`](content-mcp/CONTRIBUT
 The authoring rules for a lesson page are in
 [`Local_Deployed_Shared/lessons/AUTHORING.md`](Local_Deployed_Shared/lessons/AUTHORING.md).
 
+## Server access: course authors never need it
+
+Building, checking and publishing a course needs only the `delta-drills-content`
+MCP. Do not ask Seth or any teammate for an SSH login, a server key (such as
+`~/.ssh/aws_lightsail`), Docker access or deploy rights, and do not deploy
+anything yourself. If the course needs a change to the server or to an MCP tool
+(a check that refuses wrongly, a missing tool, a server bug), send a developer
+the details over dd-relay (`ddr send seth "..."`) or as a GitHub issue. A
+developer makes the fix and deploys it. Agents: if your plan reaches "get the
+server key" or "deploy the backend", stop there and send that message instead
+(Seth, 2026-12-09).
+
 ## Study courses: free answer, multiple choice, image occlusion
 
 A Study course is the other kind of course in the app: closed-book questions

@@ -8,7 +8,7 @@ previews: []
 concepts: []
 faded: [50056, 50057]
 guided: []
-independent: [50058, 50059]
+independent: [50058, 50059, 50160, 50161, 50162, 50163, 50164, 50165]
 integrated: [50060, 50061]
 ---
 
@@ -80,6 +80,24 @@ The matrix has rows (1, 2), (2, 4), and b = (3, 6). How many solutions does Mx =
 
 ### q50059
 The matrix has rows (1, 2), (2, 4), and b = (3, 7). How many solutions does Mx = b have?
+
+### q50160
+Find the determinant of the matrix with rows (4, −2), (3, 1).
+
+### q50161
+The matrix has rows (2, k), (3, 6). For which k is it singular?
+
+### q50162
+Solve u + 3v = 2 and 2u + 6v = 5. How many pairs (u, v) satisfy both?
+
+### q50163
+Find the determinant of the matrix with rows (3, 5, −1), (0, 2, 7), (0, 0, −4).
+
+### q50164
+The matrix with columns (2, 0) and (1, 3) maps the unit square to a parallelogram. What is its area?
+
+### q50165
+A real 2-by-2 matrix M has determinant 0.5. What follows?
 
 ## Integrated practice
 

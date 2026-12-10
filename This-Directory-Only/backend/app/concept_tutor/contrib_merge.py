@@ -49,7 +49,8 @@ def merge(files: dict, spec: dict) -> dict:
     `files` is not modified."""
     cid = spec["course"]["id"]
     meta = dict(files["pack"])
-    meta["courses"] = [k for k in meta.get("courses", []) if k["id"] != cid]
+    # owned(), not ==: a spec with `courses` lists ids under its own prefix (course_rows)
+    meta["courses"] = [k for k in meta.get("courses", []) if not owned(cid, k["id"])]
     for key in ("sections", "sources", "diagrams"):
         meta[key] = [x for x in meta.get(key, []) if not owned(cid, x["id"])]
     out = {name: [x for x in files[name] if not owned(cid, x.get("id", ""))] for name in PACK_FILES}
@@ -57,17 +58,7 @@ def merge(files: dict, spec: dict) -> dict:
 
     sections = spec.get("sections", [])
     meta["sections"] += sections
-    k = spec["course"]
-    meta["courses"].append({kk: v for kk, v in {
-        "id": cid, "title": k["title"], "eyebrow": k.get("eyebrow", ""),
-        "sections": [s["id"] for s in sections], "public": bool(k.get("public", False)),
-        "default_on": bool(k.get("default_on", False)), "language": k.get("language", ""),
-        # private_to = ONLY these emails see it (access.sees), invites or not
-        "private_to": [str(e) for e in k.get("private_to") or []],
-        # Study's answer clock in seconds, {"mc": s, "free": s} (pack.Course.answer
-        # validates it; study_meter.js reads it from /access). Seth 2026-10-26.
-        "answer": k.get("answer") or {},   # as given: a non-mapping fails Course validation, not here
-    }.items() if v not in ("", [], {})})
+    meta["courses"] += course_rows(spec)
     meta["sources"] += spec.get("sources", [])
     meta["diagrams"] += [{kk: v for kk, v in d.items() if kk != "image"} for d in spec.get("diagrams", [])]
     top = max([c.get("order", 0) for c in out["concepts"]] or [0])
@@ -78,6 +69,29 @@ def merge(files: dict, spec: dict) -> dict:
     out["edges"] += spec.get("edges", [])
     out["pack"] = meta
     return out
+
+
+def course_rows(spec: dict) -> list[dict]:
+    """The pack courses one spec lists. Default: ONE course, its id the spec's,
+    over all its sections. With `courses` (2026-12-04, Fulda micro + macro
+    economics: two graphs over one shared foundation section, mastery counted
+    once): one course per entry {id, title, eyebrow?, sections}, each id under
+    the spec's prefix and each section the spec's own (_foreign_ids /
+    _borrowed). Every other setting (visibility, language, answer clock) is
+    the spec course's, so the courses sharing a section agree (pack.problems)."""
+    k = spec["course"]
+    entries = spec.get("courses") or [{"id": k["id"], "title": k["title"], "eyebrow": k.get("eyebrow", ""),
+                                       "sections": [s["id"] for s in spec.get("sections", [])]}]
+    return [{kk: v for kk, v in {
+        "id": e.get("id"), "title": e.get("title"), "eyebrow": e.get("eyebrow", ""),
+        "sections": list(e.get("sections") or []), "public": bool(k.get("public", False)),
+        "default_on": bool(k.get("default_on", False)), "language": k.get("language", ""),
+        # private_to = ONLY these emails see it (access.sees), invites or not
+        "private_to": [str(x) for x in k.get("private_to") or []],
+        # Study's answer clock in seconds, {"mc": s, "free": s} (pack.Course.answer
+        # validates it; study_meter.js reads it from /access). Seth 2026-10-26.
+        "answer": k.get("answer") or {},   # as given: a non-mapping fails Course validation, not here
+    }.items() if v not in ("", [], {})} for e in entries]
 
 
 def _free_aliases(concept: dict, course: str, others: list) -> list:
@@ -112,6 +126,9 @@ def _foreign_ids(spec: dict, cid: str) -> list[str]:
     else's concept, question or section."""
     bad = [x.get("id", "?") for name in ("concepts", "passages", "questions", "sections", "sources", "diagrams")
            for x in spec.get(name, []) if not owned(cid, str(x.get("id", "")))]
+    # The courses a spec lists (course_rows): merge() replaces exactly the ids under its prefix.
+    bad += [str(x.get("id", "?")) if isinstance(x, dict) else repr(x) for x in spec.get("courses") or []
+            if not (isinstance(x, dict) and owned(cid, str(x.get("id", ""))))]
     # BOTH ends: merge() drops every edge touching the course, so an edge to
     # another course would be erased whenever that course is merged again.
     bad += [f"edge {e.get('a')}→{e.get('b')}" for e in spec.get("edges", [])
@@ -130,6 +147,12 @@ def _borrowed(spec: dict, cid: str) -> list[str]:
     have = {name: {str(x.get("id", "")) for x in spec.get(name, [])}
             for name in ("sections", "concepts", "passages", "sources", "diagrams")}
     bad = []
+    # Each listed course is a set of THIS spec's sections only: a course that named
+    # another course's section would show that course's concepts to its own learners.
+    for k in spec.get("courses") or []:
+        for s in (k.get("sections") or []) if isinstance(k, dict) else []:
+            if s not in have["sections"]:
+                bad.append(f"course {k.get('id')}: section {s!r} is not a section of course {cid!r}")
     for c in spec.get("concepts", []):
         if c.get("section") not in have["sections"]:
             bad.append(f"concept {c.get('id')}: section {c.get('section')!r} is not a section of course {cid!r}")

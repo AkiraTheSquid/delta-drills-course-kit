@@ -784,6 +784,11 @@ class Pack(_M):
 YOUTUBE = re.compile(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}")
 
 
+def _SHARED_KEY(k: Course) -> tuple:
+    """What courses sharing a section must agree on (problems)."""
+    return (k.mode, k.lessons, k.oral, k.language, k.prerequisite_evidence)
+
+
 def problems(p: Pack) -> list[str]:
     """Structural faults a pack must not ship with. Empty = loadable. The
     verbatim-source check is offline (check_pack.py): it needs the source files."""
@@ -805,7 +810,19 @@ def problems(p: Pack) -> list[str]:
     if p.courses:
         owned = [s for k in p.courses for s in k.sections]
         out += [f"section {s} is in no course" for s in section_ids if s not in owned]
-        out += [f"section {s} is in {owned.count(s)} courses" for s in sorted(set(owned)) if owned.count(s) > 1]
+        # A SHARED section (2026-12-04: one economics foundation under both the
+        # micro and the macro course, credit counted once): allowed, but only
+        # between courses that agree on everything the engine resolves through
+        # "the first course holding this concept" (language, lessonless, oral
+        # course_of, qbank course_for, the evidence policy). Differing courses
+        # would make a shared concept's behaviour depend on course order.
+        out += [f"course {k.id}: section {s} listed {k.sections.count(s)} times"
+                for k in p.courses for s in sorted(set(k.sections)) if k.sections.count(s) > 1]
+        for s in sorted({s for s in owned if owned.count(s) > 1}):
+            holders = [k for k in p.courses if s in k.sections]
+            if len({_SHARED_KEY(k) for k in holders}) > 1:
+                out += [f"section {s} is in {len(holders)} courses ({', '.join(k.id for k in holders)}) "
+                        f"that differ in mode/lessons/oral/language/prerequisite_evidence"]
         out += [f"course section {s} is unknown" for s in sorted(set(owned)) if s not in section_ids]
     passages = {x.id for x in p.passages}
     sources = {s.id for s in p.sources}

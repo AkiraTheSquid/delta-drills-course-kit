@@ -8,7 +8,7 @@ previews: []
 concepts: [weights, three-unknowns]
 faded: [50018, 50019, 50118, 50022, 50023]
 guided: []
-independent: [50020, 50024]
+independent: [50020, 50024, 50178, 50179, 50180, 50181, 50182, 50183]
 integrated: [50021, 50025]
 ---
 
@@ -200,6 +200,24 @@ Which triangle boundary contains u = 0.25, v = 0.75?
 
 ### q50024
 A nonsingular ray–triangle system gives [s, u, v] = [0, 0, 1]. With boundaries included, what results?
+
+### q50178
+P = A + 0.1(B − A) + 0.6(C − A). Grouping by vertex gives P = c·A + (…)·B + (…)·C. What is c, the weight on A?
+
+### q50179
+For a nondegenerate triangle ABC, u = 0.5 and v = 0.5. Where is A + u(B − A) + v(C − A)?
+
+### q50180
+For a nondegenerate triangle ABC, u = −0.1 and v = 0.4. Is A + u(B − A) + v(C − A) in the filled triangle?
+
+### q50181
+A = (0, 0), B = (4, 0), C = (0, 2). Which point has u = 0.5, v = 0.25?
+
+### q50182
+A = (0, 0), B = (2, 0), C = (0, 2), and P = (0.5, 1). Which [u, v] gives P = A + u(B − A) + v(C − A)?
+
+### q50183
+A nonsingular ray–triangle system gives [s, u, v] = [3, 0.2, 0.3]. With boundaries included, what results?
 
 ## Integrated practice
 

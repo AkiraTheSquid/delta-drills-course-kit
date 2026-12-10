@@ -8,7 +8,7 @@ previews: []
 concepts: [validity]
 faded: [50012, 50013]
 guided: []
-independent: [50014, 50015]
+independent: [50014, 50015, 50172, 50173, 50174, 50175, 50176, 50177]
 integrated: [50016, 50017]
 ---
 
@@ -91,6 +91,24 @@ Invalid means |det(M)| < 10⁻⁸. Which listed pair is valid under that rule?
 
 ### q50015
 An invalid pair is replaced with the identity. The replacement solution is [u, v] = [2, 0.5]. How should the pair contribute?
+
+### q50172
+A ray–segment pair has the matrix with rows (3, 6), (1, 2). Under the rule invalid = |det M| < 10⁻⁸, how is it handled?
+
+### q50173
+A pair-hit table has rows = rays, columns = segments: [[True, False, False], [False, False, False]]. Which output says whether each ray hits any segment?
+
+### q50174
+Three pairs have validity [True, False, True]. After the identity substitution, the bounds check on their solutions gives [True, True, False]. Which pairs are hits?
+
+### q50175
+A 2 × 2 matrix has determinant 3·10⁻⁹. Both of its columns are multiplied by 10. What is the new determinant?
+
+### q50176
+A ray and a segment lie on one line, so their matrix has rows (1, 2), (2, 4) and b = (1, 2). How many solutions has the system, and what does ARENA's contract report?
+
+### q50177
+Why are invalid pairs replaced by the identity matrix before the batched solve?
 
 ## Integrated practice
 

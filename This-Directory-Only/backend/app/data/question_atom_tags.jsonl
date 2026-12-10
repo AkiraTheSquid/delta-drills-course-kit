@@ -2409,3 +2409,27 @@
 {"question_id": 1900, "atoms": [{"atom_id": "lm-verbalisation-baseline", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
 {"question_id": 1901, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
 {"question_id": 1902, "atoms": [{"atom_id": "lm-control-confound", "confidence": 1.0}, {"atom_id": "lm-auroc", "confidence": 0.5}]}
+{"question_id":50160,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50161,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50162,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50163,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50164,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50165,"atoms":[{"atom_id":"la-determinants-invertibility","confidence":1}]}
+{"question_id":50166,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50167,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50168,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50169,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50170,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50171,"atoms":[{"atom_id":"segment-line-intersect-2d","confidence":1}]}
+{"question_id":50172,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50173,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50174,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50175,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50176,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50177,"atoms":[{"atom_id":"determinant-singularity-test","confidence":1}]}
+{"question_id":50178,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}
+{"question_id":50179,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}
+{"question_id":50180,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}
+{"question_id":50181,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}
+{"question_id":50182,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}
+{"question_id":50183,"atoms":[{"atom_id":"triangle-barycentric","confidence":1}]}

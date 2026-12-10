@@ -40,6 +40,18 @@ where things stand. It goes to an activity log on the server, never to a live
 course, so he can follow along and help. To turn it off: create
 `.content-mcp/activity-off`, or set `DELTA_DRILLS_ACTIVITY=off`.
 
+## Server access: course authors never need it
+
+Building, checking and publishing a course needs only the `delta-drills-content`
+MCP. Do not ask Seth or any teammate for an SSH login, a server key (such as
+`~/.ssh/aws_lightsail`), Docker access or deploy rights, and do not deploy
+anything yourself. If the course needs a change to the server or to an MCP tool
+(a check that refuses wrongly, a missing tool, a server bug), send a developer
+the details over dd-relay (`ddr send seth "..."`) or as a GitHub issue. A
+developer makes the fix and deploys it. Agents: if your plan reaches "get the
+server key" or "deploy the backend", stop there and send that message instead
+(Seth, 2026-12-09).
+
 ## 3. Ask for what you want
 
 The point of the MCP is that you describe the change and Claude Code makes it

@@ -363,7 +363,7 @@ def unpublish(pack_id: str, contributor: str, cid: str, loader: Callable[[str], 
             raise RuntimeError(f"could not take {cid!r} down; it is still live")
         # A course first shipped in the image (pull request + apply) is still
         # served from there: say so instead of claiming it is gone.
-        live = any(c.id == cid for c in loader(pack_id).courses)
+        live = any(cm.owned(cid, c.id) for c in loader(pack_id).courses)   # owned: a spec may list several (course_rows)
         return {"ok": True, "course": cid, "live": live,
                 **({"note": "a copy of this course is built into the app; ask Seth to remove it"} if live else {})}
 
@@ -402,7 +402,7 @@ def export(pack_id: str, cid: str, contributor: str, admin: bool = False) -> dic
 
 def status(pack_id: str, cid: str, pack) -> dict:
     final = (_pack_dir(pack_id) or Path("/nonexistent")) / cid
-    course = next((c for c in pack.courses if c.id == cid), None)
+    course = next((c for c in pack.courses if cm.owned(cid, c.id)), None)   # a spec may list several (course_rows)
     return {"course": cid, "stored": final.is_dir(), "live": course is not None,
             "questions": sum(1 for q in pack.questions if cm.owned(cid, q.id)),
             "public": bool(course and course.public), **_owner(final)}

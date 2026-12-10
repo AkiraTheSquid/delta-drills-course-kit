@@ -85305,6 +85305,1302 @@
     "verify": null
   },
   {
+    "id": 50160,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "Find the determinant of the matrix with rows (4, −2), (3, 1).",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "C",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "−2",
+        "value": "-2"
+      },
+      {
+        "key": "B",
+        "text": "−10",
+        "value": "-10"
+      },
+      {
+        "key": "C",
+        "text": "10",
+        "value": "10"
+      },
+      {
+        "key": "D",
+        "text": "5",
+        "value": "5"
+      }
+    ],
+    "correct_choice": "C",
+    "solution_md": "ad − bc = 4·1 − (−2)·3 = 4 + 6 = 10.\n\n- A: dropping the minus sign on b gives 4 − 6.\n- B: bc − ad reverses the subtraction.\n- D: 4 + 1 is the diagonal sum, not the determinant.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([[4,-2],[3,1]]).det()"
+      }
+    }
+  },
+  {
+    "id": 50161,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "The matrix has rows (2, k), (3, 6). For which k is it singular?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "A",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "4",
+        "value": "4"
+      },
+      {
+        "key": "B",
+        "text": "9",
+        "value": "9"
+      },
+      {
+        "key": "C",
+        "text": "−4",
+        "value": "-4"
+      },
+      {
+        "key": "D",
+        "text": "1",
+        "value": "1"
+      }
+    ],
+    "correct_choice": "A",
+    "solution_md": "Singular means determinant zero: 2·6 − k·3 = 12 − 3k = 0, so k = 4. Check: rows (2, 4) and (3, 6) are both multiples of (1, 2).\n\n- B: 3·6 / 2 multiplies the wrong pair.\n- C: a sign slip when moving 3k across.\n- D: 6 / 6 compares the wrong entries.",
+    "verify": {
+      "sympy": {
+        "truth": "Rational(2*6, 3)"
+      }
+    }
+  },
+  {
+    "id": 50162,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "Solve u + 3v = 2 and 2u + 6v = 5. How many pairs (u, v) satisfy both?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Exactly one.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "None.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "Infinitely many.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "Exactly two.",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The coefficient rows (1, 3) and (2, 6) are dependent, so the determinant is 1·6 − 3·2 = 0. Doubling the first equation gives 2u + 6v = 4, but the second demands 5: no pair works. Zero determinant does not decide between none and infinitely many; the right-hand side does.",
+    "verify": null
+  },
+  {
+    "id": 50163,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "Find the determinant of the matrix with rows (3, 5, −1), (0, 2, 7), (0, 0, −4).",
+    "answer_code": "",
+    "difficulty_score": 45,
+    "difficulty_label": "medium",
+    "expected_output": "D",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "24",
+        "value": "24"
+      },
+      {
+        "key": "B",
+        "text": "1",
+        "value": "1"
+      },
+      {
+        "key": "C",
+        "text": "0",
+        "value": "0"
+      },
+      {
+        "key": "D",
+        "text": "−24",
+        "value": "-24"
+      }
+    ],
+    "correct_choice": "D",
+    "solution_md": "The matrix is triangular, so the determinant is the product of the diagonal: 3·2·(−4) = −24.\n\n- A: drops the sign of −4.\n- B: 3 + 2 − 4 adds the diagonal instead of multiplying.\n- C: a nonzero diagonal product is not zero; the off-diagonal entries do not matter here.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([[3,5,-1],[0,2,7],[0,0,-4]]).det()"
+      }
+    }
+  },
+  {
+    "id": 50164,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "The matrix with columns (2, 0) and (1, 3) maps the unit square to a parallelogram. What is its area?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "−6",
+        "value": "-6"
+      },
+      {
+        "key": "B",
+        "text": "6",
+        "value": "6"
+      },
+      {
+        "key": "C",
+        "text": "5",
+        "value": "5"
+      },
+      {
+        "key": "D",
+        "text": "3",
+        "value": "3"
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "Area scaling is |det|. As rows the matrix is (2, 1), (0, 3), so det = 2·3 − 1·0 = 6, and the area is 6.\n\n- A: an area is never negative; the sign only records orientation.\n- C: 2 + 3 adds the diagonal.\n- D: 3 is one column's length, not the area.",
+    "verify": {
+      "sympy": {
+        "truth": "Abs(Matrix([[2,1],[0,3]]).det())"
+      }
+    }
+  },
+  {
+    "id": 50165,
+    "topic": "Mathematics",
+    "subtopic": "Linear algebra",
+    "subtopic_key": "Mathematics: Linear algebra",
+    "question_text": "A real 2-by-2 matrix M has determinant 0.5. What follows?",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "C",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-determinants-invertibility.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.determinants-invertibility",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Its columns are dependent, because the determinant is below 1.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "Some right-hand sides have no solution, because the determinant is small.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "Every right-hand side b gives exactly one solution of Mx = b.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "It reverses orientation.",
+        "value": null
+      }
+    ],
+    "correct_choice": "C",
+    "solution_md": "Any nonzero determinant means the matrix is invertible, so Mx = b has exactly one solution for every b. A positive determinant keeps orientation, and size below 1 means it shrinks areas, not that it is singular.",
+    "verify": null
+  },
+  {
+    "id": 50166,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "O = (1, 0), D = (2, 1), A = (4, −1), B = (4, 3). For unknowns [u, v], choose M in M[u, v] = A − O. Matrices are written as rows.",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "derivation-step",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "[[2, 1], [0, −4]]",
+        "value": "Matrix([[2,1],[0,-4]])"
+      },
+      {
+        "key": "B",
+        "text": "[[2, 0], [1, −4]]",
+        "value": "Matrix([[2,0],[1,-4]])"
+      },
+      {
+        "key": "C",
+        "text": "[[2, 0], [1, 4]]",
+        "value": "Matrix([[2,0],[1,4]])"
+      },
+      {
+        "key": "D",
+        "text": "[[−2, 0], [−1, −4]]",
+        "value": "Matrix([[-2,0],[-1,-4]])"
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The columns are D = (2, 1) for u and A − B = (0, −4) for v; written as rows that is [[2, 0], [1, −4]].\n\n- A: puts the columns in as rows.\n- C: uses B − A, forgetting that moving the segment term left flips its sign.\n- D: negates the ray column too, which changes what u means.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix.hstack(Matrix([2,1]),Matrix([4,-1])-Matrix([4,3]))"
+      }
+    }
+  },
+  {
+    "id": 50167,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "O = (3, −1), A = (5, 2). What is b in [D, A − B][u, v] = b?",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "D",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "(8, 1)",
+        "value": "Matrix([8,1])"
+      },
+      {
+        "key": "B",
+        "text": "(−2, −3)",
+        "value": "Matrix([-2,-3])"
+      },
+      {
+        "key": "C",
+        "text": "(3, 2)",
+        "value": "Matrix([3,2])"
+      },
+      {
+        "key": "D",
+        "text": "(2, 3)",
+        "value": "Matrix([2,3])"
+      }
+    ],
+    "correct_choice": "D",
+    "solution_md": "The right-hand side is A − O = (5 − 3, 2 − (−1)) = (2, 3).\n\n- A: adds the points.\n- B: O − A reverses the subtraction.\n- C: swaps the coordinates.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([5,2])-Matrix([3,-1])"
+      }
+    }
+  },
+  {
+    "id": 50168,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "O = (0, 0), D = (1, 0), A = (3, −2), B = (3, 2). Which [u, v] describes the crossing of O + uD and A + v(B − A)?",
+    "answer_code": "",
+    "difficulty_score": 45,
+    "difficulty_label": "medium",
+    "expected_output": "A",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "[3, 0.5]",
+        "value": "Matrix([3,Rational(1,2)])"
+      },
+      {
+        "key": "B",
+        "text": "[3, −0.5]",
+        "value": "Matrix([3,-Rational(1,2)])"
+      },
+      {
+        "key": "C",
+        "text": "[0.5, 3]",
+        "value": "Matrix([Rational(1,2),3])"
+      },
+      {
+        "key": "D",
+        "text": "[3, 2]",
+        "value": "Matrix([3,2])"
+      }
+    ],
+    "correct_choice": "A",
+    "solution_md": "M = [D, A − B] has columns (1, 0) and (0, −4), and b = A − O = (3, −2). Row one: u = 3. Row two: −4v = −2, so v = 0.5. Check: O + 3D = (3, 0) and A + 0.5(B − A) = (3, 0).\n\n- B: uses B − A as the column, which flips v's sign.\n- C: swaps the unknowns.\n- D: reads v off the y-coordinate of B.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([[1,0],[0,-4]]).solve(Matrix([3,-2]))"
+      }
+    }
+  },
+  {
+    "id": 50169,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A nonsingular ray–segment system solves to [u, v] = [−1, 0.5], with residual (0, 0). What follows?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "D",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "The ray hits the segment at its midpoint.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "The matrix must be singular.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "The ray crosses beyond B.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "The lines cross behind the ray's origin, so the ray misses.",
+        "value": null
+      }
+    ],
+    "correct_choice": "D",
+    "solution_md": "v = 0.5 is inside the segment's bounds, but a hit also needs u ≥ 0. u = −1 is behind O, on the supporting line, not on the ray. A zero residual only checks the equations, not membership.",
+    "verify": null
+  },
+  {
+    "id": 50170,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A nonsingular ray–segment system solves to [u, v] = [4, 0]. Endpoints count. What results?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "A miss: v must be strictly positive.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "A hit, at the endpoint A.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "A hit, at the endpoint B.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "A miss: u must be at most 1.",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The bounds are u ≥ 0 and 0 ≤ v ≤ 1, endpoints included. v = 0 puts the point at A + 0·(B − A) = A. A ray has no upper bound on u.",
+    "verify": null
+  },
+  {
+    "id": 50171,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "Ray O + uD with O = (0, 1), D = (1, 1) hits a segment, and the system solves to [u, v] = [2, 0.25]. Where is the hit point?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "C",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-intersection-systems.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.intersection-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "(2, 2)",
+        "value": "Matrix([2,2])"
+      },
+      {
+        "key": "B",
+        "text": "(0.25, 1.25)",
+        "value": "Matrix([Rational(1,4),Rational(5,4)])"
+      },
+      {
+        "key": "C",
+        "text": "(2, 3)",
+        "value": "Matrix([2,3])"
+      },
+      {
+        "key": "D",
+        "text": "(1, 2)",
+        "value": "Matrix([1,2])"
+      }
+    ],
+    "correct_choice": "C",
+    "solution_md": "Substitute u into the ray: O + 2D = (0 + 2, 1 + 2) = (2, 3).\n\n- A: 2D forgets to start from O.\n- B: puts v into the ray's formula; v belongs to the segment.\n- D: O + D is u = 1.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([0,1])+2*Matrix([1,1])"
+      }
+    }
+  },
+  {
+    "id": 50172,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A ray–segment pair has the matrix with rows (3, 6), (1, 2). Under the rule invalid = |det M| < 10⁻⁸, how is it handled?",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "C",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Valid: every entry is nonzero.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "Valid: det = 12.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "Invalid: det = 0, so it is replaced by the identity before solving and counted as a miss.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "Invalid: det is negative.",
+        "value": null
+      }
+    ],
+    "correct_choice": "C",
+    "solution_md": "det = 3·2 − 6·1 = 0, below the cutoff, so the pair is invalid. It gets the identity for the batched solve and the original validity mask keeps it from counting.",
+    "verify": null
+  },
+  {
+    "id": 50173,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A pair-hit table has rows = rays, columns = segments: [[True, False, False], [False, False, False]]. Which output says whether each ray hits any segment?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "[True, False, False]",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "[True, False]",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "[False, False]",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "[True, True]",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "Ask ANY across each row (the segment dimension): ray 0 has one True, ray 1 has none, giving [True, False]. A is the per-segment answer, one entry per column.",
+    "verify": null
+  },
+  {
+    "id": 50174,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "Three pairs have validity [True, False, True]. After the identity substitution, the bounds check on their solutions gives [True, True, False]. Which pairs are hits?",
+    "answer_code": "",
+    "difficulty_score": 45,
+    "difficulty_label": "medium",
+    "expected_output": "A",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Only the first.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "The first and second.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "All three.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "Only the second.",
+        "value": null
+      }
+    ],
+    "correct_choice": "A",
+    "solution_md": "A hit needs both: valid AND inside the bounds. [True, False, True] AND [True, True, False] = [True, False, False]. The second pair's bounds pass only because it was solved with the replacement identity.",
+    "verify": null
+  },
+  {
+    "id": 50175,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A 2 × 2 matrix has determinant 3·10⁻⁹. Both of its columns are multiplied by 10. What is the new determinant?",
+    "answer_code": "",
+    "difficulty_score": 45,
+    "difficulty_label": "medium",
+    "expected_output": "D",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "3·10⁻⁸",
+        "value": "Rational(3,10**8)"
+      },
+      {
+        "key": "B",
+        "text": "3·10⁻⁹",
+        "value": "Rational(3,10**9)"
+      },
+      {
+        "key": "C",
+        "text": "3·10⁻¹⁰",
+        "value": "Rational(3,10**10)"
+      },
+      {
+        "key": "D",
+        "text": "3·10⁻⁷",
+        "value": "Rational(3,10**7)"
+      }
+    ],
+    "correct_choice": "D",
+    "solution_md": "The determinant scales by the factor of each column: 3·10⁻⁹ · 10 · 10 = 3·10⁻⁷. The pair goes from invalid to valid under the 10⁻⁸ cutoff although the columns' dependence has not changed.\n\n- A: scales by one column only.\n- B: assumes the determinant ignores scale.\n- C: divides instead of multiplying.",
+    "verify": {
+      "sympy": {
+        "truth": "Rational(3,10**9)*10*10"
+      }
+    }
+  },
+  {
+    "id": 50176,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A ray and a segment lie on one line, so their matrix has rows (1, 2), (2, 4) and b = (1, 2). How many solutions has the system, and what does ARENA's contract report?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "A",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Infinitely many; reported as a miss.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "None; reported as a miss.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "Exactly one; reported as a hit.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "Infinitely many; reported as a hit.",
+        "value": null
+      }
+    ],
+    "correct_choice": "A",
+    "solution_md": "det = 1·4 − 2·2 = 0, and b = (1, 2) agrees with the doubling (the second row and b are both twice the first), so the two equations are one: infinitely many solutions. The contract treats every singular pair as a miss, even when the objects overlap.",
+    "verify": null
+  },
+  {
+    "id": 50177,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "Why are invalid pairs replaced by the identity matrix before the batched solve?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-singular-systems.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.singular-systems",
+    "choices": [
+      {
+        "key": "A",
+        "text": "So invalid pairs become hits.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "So one singular pair cannot make the whole batched solve fail.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "Because the identity's determinant is zero.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "To make the solve faster.",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "A batched solve raises on a singular matrix, which would lose every other pair's answer. The identity is always solvable; the validity mask, kept from before the substitution, still marks those pairs as misses.",
+    "verify": null
+  },
+  {
+    "id": 50178,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "P = A + 0.1(B − A) + 0.6(C − A). Grouping by vertex gives P = c·A + (…)·B + (…)·C. What is c, the weight on A?",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "0.7",
+        "value": "Rational(7,10)"
+      },
+      {
+        "key": "B",
+        "text": "0.3",
+        "value": "Rational(3,10)"
+      },
+      {
+        "key": "C",
+        "text": "0.4",
+        "value": "Rational(2,5)"
+      },
+      {
+        "key": "D",
+        "text": "1.7",
+        "value": "Rational(17,10)"
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The weight on A is 1 − u − v = 1 − 0.1 − 0.6 = 0.3.\n\n- A: u + v is the weight not on A.\n- C: 1 − 0.6 forgets u.\n- D: 1 + 0.1 + 0.6 adds instead of subtracting.",
+    "verify": {
+      "sympy": {
+        "truth": "1-Rational(1,10)-Rational(3,5)"
+      }
+    }
+  },
+  {
+    "id": 50179,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "For a nondegenerate triangle ABC, u = 0.5 and v = 0.5. Where is A + u(B − A) + v(C − A)?",
+    "answer_code": "",
+    "difficulty_score": 35,
+    "difficulty_label": "easy",
+    "expected_output": "C",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Strictly inside the triangle.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "Outside, beyond BC.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "On edge BC.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "At vertex A.",
+        "value": null
+      }
+    ],
+    "correct_choice": "C",
+    "solution_md": "The weights are 1 − u − v = 0, u = 0.5, v = 0.5. All nonnegative, and u + v = 1 exactly: the point is on edge BC, here its midpoint.",
+    "verify": null
+  },
+  {
+    "id": 50180,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "For a nondegenerate triangle ABC, u = −0.1 and v = 0.4. Is A + u(B − A) + v(C − A) in the filled triangle?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "Inside: the three weights add to one.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "Outside: the weight on B is negative.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "On edge AB.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "Outside, beyond BC.",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The weight on B is u = −0.1, negative, so the point is outside, on the far side of edge AC. The weights always add to one, so that says nothing. u + v = 0.3 ≤ 1, so it is not beyond BC.",
+    "verify": null
+  },
+  {
+    "id": 50181,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A = (0, 0), B = (4, 0), C = (0, 2). Which point has u = 0.5, v = 0.25?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "D",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "(1, 1)",
+        "value": "Matrix([1,1])"
+      },
+      {
+        "key": "B",
+        "text": "(0.5, 0.25)",
+        "value": "Matrix([Rational(1,2),Rational(1,4)])"
+      },
+      {
+        "key": "C",
+        "text": "(2, 2)",
+        "value": "Matrix([2,2])"
+      },
+      {
+        "key": "D",
+        "text": "(2, 0.5)",
+        "value": "Matrix([2,Rational(1,2)])"
+      }
+    ],
+    "correct_choice": "D",
+    "solution_md": "P = A + 0.5(B − A) + 0.25(C − A) = (0, 0) + (2, 0) + (0, 0.5) = (2, 0.5).\n\n- A: swaps u and v.\n- B: the parameters are not the point.\n- C: puts u on both edges.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([0,0])+Rational(1,2)*(Matrix([4,0])-Matrix([0,0]))+Rational(1,4)*(Matrix([0,2])-Matrix([0,0]))"
+      }
+    }
+  },
+  {
+    "id": 50182,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A = (0, 0), B = (2, 0), C = (0, 2), and P = (0.5, 1). Which [u, v] gives P = A + u(B − A) + v(C − A)?",
+    "answer_code": "",
+    "difficulty_score": 45,
+    "difficulty_label": "medium",
+    "expected_output": "A",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "compute",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "[0.25, 0.5]",
+        "value": "Matrix([Rational(1,4),Rational(1,2)])"
+      },
+      {
+        "key": "B",
+        "text": "[0.5, 0.25]",
+        "value": "Matrix([Rational(1,2),Rational(1,4)])"
+      },
+      {
+        "key": "C",
+        "text": "[0.5, 1]",
+        "value": "Matrix([Rational(1,2),1])"
+      },
+      {
+        "key": "D",
+        "text": "[1, 2]",
+        "value": "Matrix([1,2])"
+      }
+    ],
+    "correct_choice": "A",
+    "solution_md": "The columns are B − A = (2, 0) and C − A = (0, 2), and P − A = (0.5, 1). So 2u = 0.5 and 2v = 1: u = 0.25, v = 0.5.\n\n- B: swaps u and v.\n- C: reads the coordinates of P as the weights.\n- D: divides the wrong way.",
+    "verify": {
+      "sympy": {
+        "truth": "Matrix([[2,0],[0,2]]).solve(Matrix([Rational(1,2),1]))"
+      }
+    }
+  },
+  {
+    "id": 50183,
+    "topic": "Mathematics",
+    "subtopic": "ARENA 0.1",
+    "subtopic_key": "Mathematics: ARENA 0.1",
+    "question_text": "A nonsingular ray–triangle system gives [s, u, v] = [3, 0.2, 0.3]. With boundaries included, what results?",
+    "answer_code": "",
+    "difficulty_score": 40,
+    "difficulty_label": "medium",
+    "expected_output": "B",
+    "language": "math",
+    "primary_library": "math",
+    "task_type": "mc",
+    "function_name": null,
+    "starter_code": "",
+    "test_cases": [],
+    "submission_mode": "mc",
+    "wrong_examples": [],
+    "provenance": null,
+    "expected_artifact_type": "choice",
+    "supports_visual_output": false,
+    "hint": null,
+    "source_type": "math_json",
+    "source_path": "Local_Deployed_Shared/lessons/mathematics/kp-barycentric-coordinates.problems.json",
+    "math_kind": "statement",
+    "math_kc": "math.barycentric-coordinates",
+    "choices": [
+      {
+        "key": "A",
+        "text": "A miss: s must be at most one.",
+        "value": null
+      },
+      {
+        "key": "B",
+        "text": "A hit inside the triangle.",
+        "value": null
+      },
+      {
+        "key": "C",
+        "text": "A miss: u + v must equal one.",
+        "value": null
+      },
+      {
+        "key": "D",
+        "text": "A hit on edge BC.",
+        "value": null
+      }
+    ],
+    "correct_choice": "B",
+    "solution_md": "The ray needs s ≥ 0; the triangle needs u ≥ 0, v ≥ 0 and u + v ≤ 1. Here u + v = 0.5, so the weights are 0.5, 0.2, 0.3: strictly inside. A ray parameter has no upper bound.",
+    "verify": null
+  },
+  {
     "id": 60000,
     "topic": "LeetCode",
     "subtopic": "Patterns",

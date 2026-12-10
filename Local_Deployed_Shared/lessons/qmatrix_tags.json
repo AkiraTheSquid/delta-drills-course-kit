@@ -26271,6 +26271,270 @@
   "new_syntax": [],
   "source": "kp-integrated"
  },
+ "50160": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50161": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50162": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50163": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50164": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50165": {
+  "target_kcs": [
+   "math.determinants-invertibility"
+  ],
+  "supporting_kcs": [
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50166": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50167": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50168": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50169": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50170": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50171": {
+  "target_kcs": [
+   "math.intersection-systems"
+  ],
+  "supporting_kcs": [
+   "math.ray-geometry",
+   "math.matrix-equations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50172": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50173": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50174": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50175": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50176": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50177": {
+  "target_kcs": [
+   "math.singular-systems"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.determinants-invertibility"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50178": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50179": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50180": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50181": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50182": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
+ "50183": {
+  "target_kcs": [
+   "math.barycentric-coordinates"
+  ],
+  "supporting_kcs": [
+   "math.intersection-systems",
+   "math.singular-systems",
+   "math.linear-combinations"
+  ],
+  "new_syntax": [],
+  "source": "kp-independent"
+ },
  "60000": {
   "target_kcs": [
    "leetcode.arrays-strings"
